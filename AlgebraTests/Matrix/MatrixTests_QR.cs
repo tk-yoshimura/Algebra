@@ -1,7 +1,7 @@
 ﻿using Algebra;
+using DoubleDouble;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
-using DoubleDouble;
 
 namespace AlgebraTests {
     public partial class MatrixTests {

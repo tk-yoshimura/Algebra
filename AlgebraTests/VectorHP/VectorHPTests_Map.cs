@@ -1,7 +1,6 @@
 using Algebra;
 using DoubleDouble;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System;
 
 namespace AlgebraTests {
     public partial class VectorHPTests {
