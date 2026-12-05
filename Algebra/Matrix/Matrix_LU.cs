@@ -1,11 +1,14 @@
 ﻿using DoubleDouble;
 using System;
+using System.Diagnostics;
 using System.Linq;
 
 namespace Algebra {
     /// <summary>Represents a matrix.</summary>
     public partial class Matrix {
-        private const int SingularPivotExponent = -100;
+
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
+        private const int singular_pivot_exponent = -100;
 
         private static (int[] pivot, int pivot_det, Matrix l, Matrix u) LUKernel(Matrix m) {
             if (!IsSquare(m)) {
@@ -22,7 +25,7 @@ namespace Algebra {
 
             int exponent = m.MaxExponent;
             ddouble[,] factors = ScaleB(m, -exponent).e;
-            var (permutation, sign) = PivotedElimination.Factor(factors, SingularPivotExponent);
+            var (permutation, sign) = PivotedElimination.Factor(factors, singular_pivot_exponent);
             if (sign == 0) {
                 return (permutation, 0, Invalid(n), Zero(n));
             }

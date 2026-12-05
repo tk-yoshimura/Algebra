@@ -42,7 +42,7 @@ namespace Algebra {
         private static MatrixHP GaussianEliminate(MatrixHP m) {
             int exponent = m.MaxExponent;
             qdouble[,] factors = ScaleB(m, -exponent).e;
-            var (permutation, sign) = PivotedElimination.Factor(factors, SingularPivotExponent);
+            var (permutation, sign) = PivotedElimination.Factor(factors, singular_pivot_exponent);
             if (sign == 0) {
                 return Invalid(m.Size);
             }
@@ -63,7 +63,7 @@ namespace Algebra {
 
             int exponent = m.MaxExponent;
             qdouble[,] factors = ScaleB(m, -exponent).e;
-            var (permutation, sign) = PivotedElimination.Factor(factors, SingularPivotExponent);
+            var (permutation, sign) = PivotedElimination.Factor(factors, singular_pivot_exponent);
             if (sign == 0) {
                 return VectorHP.Invalid(m.Size);
             }
