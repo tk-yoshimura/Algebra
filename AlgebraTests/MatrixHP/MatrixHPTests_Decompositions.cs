@@ -148,6 +148,22 @@ namespace AlgebraTests {
         }
 
         [TestMethod]
+        public void PivotedEliminationUsesTheThresholdOfEachPrecision() {
+            ddouble small = ddouble.Ldexp(ddouble.One, -150);
+            Matrix matrix = Matrix.FromDiagonals([1, small, 1, 1]);
+            MatrixHP matrixHP = matrix;
+            Vector rhs = (1, small, 1, 1);
+
+            Assert.AreEqual(ddouble.Zero, matrix.Det);
+            Assert.IsFalse(Vector.IsValid(Matrix.Solve(matrix, rhs)));
+            Assert.IsFalse(Matrix.IsValid(matrix.Inverse));
+
+            Assert.AreEqual((qdouble)small, matrixHP.Det);
+            Assert.AreEqual((VectorHP)(1, 1, 1, 1), MatrixHP.Solve(matrixHP, rhs));
+            Assert.IsTrue(MatrixHP.IsIdentity(matrixHP * matrixHP.Inverse));
+        }
+
+        [TestMethod]
         public void NonFiniteMatricesReturnInvalidDecompositionFactors() {
             MatrixHP matrix = new qdouble[,] { { 1, qdouble.PositiveInfinity }, { 0, 2 } };
             Assert.IsTrue(MatrixHP.IsValid(matrix));

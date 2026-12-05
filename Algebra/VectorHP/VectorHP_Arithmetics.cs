@@ -149,6 +149,187 @@ namespace Algebra {
             return new VectorHP(ret, cloning: false);
         }
 
+        /// <summary>Adds a scalar to each element.</summary>
+        public static VectorHP operator +(ddouble r, VectorHP vector) {
+            qdouble[] ret = new qdouble[vector.Dim], v = vector.v;
+
+            for (int i = 0; i < ret.Length; i++) {
+                ret[i] = r + v[i];
+            }
+            return new VectorHP(ret, cloning: false);
+        }
+
+        /// <summary>Adds a scalar to each element.</summary>
+        public static VectorHP operator +(VectorHP vector, ddouble r) => r + vector;
+
+        /// <summary>Computes an element-wise difference with a scalar.</summary>
+        public static VectorHP operator -(ddouble r, VectorHP vector) {
+            qdouble[] ret = new qdouble[vector.Dim], v = vector.v;
+
+            for (int i = 0; i < ret.Length; i++) {
+                ret[i] = r - v[i];
+            }
+            return new VectorHP(ret, cloning: false);
+        }
+
+        /// <summary>Computes an element-wise difference with a scalar.</summary>
+        public static VectorHP operator -(VectorHP vector, ddouble r) {
+            qdouble[] ret = new qdouble[vector.Dim], v = vector.v;
+
+            for (int i = 0; i < ret.Length; i++) {
+                ret[i] = v[i] - r;
+            }
+            return new VectorHP(ret, cloning: false);
+        }
+
+        /// <summary>Multiplies each element by a scalar.</summary>
+        public static VectorHP operator *(ddouble r, VectorHP vector) {
+            qdouble[] ret = new qdouble[vector.Dim], v = vector.v;
+
+            for (int i = 0; i < ret.Length; i++) {
+                ret[i] = r * v[i];
+            }
+            return new VectorHP(ret, cloning: false);
+        }
+
+        /// <summary>Multiplies each element by a scalar.</summary>
+        public static VectorHP operator *(VectorHP vector, ddouble r) => r * vector;
+
+        /// <summary>Computes an element-wise quotient with a scalar.</summary>
+        public static VectorHP operator /(ddouble r, VectorHP vector) {
+            qdouble[] ret = new qdouble[vector.Dim], v = vector.v;
+
+            for (int i = 0; i < ret.Length; i++) {
+                ret[i] = r / v[i];
+            }
+            return new VectorHP(ret, cloning: false);
+        }
+
+        /// <summary>Computes an element-wise quotient with a scalar.</summary>
+        public static VectorHP operator /(VectorHP vector, ddouble r) {
+            qdouble[] ret = new qdouble[vector.Dim], v = vector.v;
+
+            for (int i = 0; i < ret.Length; i++) {
+                ret[i] = v[i] / r;
+            }
+            return new VectorHP(ret, cloning: false);
+        }
+
+        /// <summary>Adds a scalar to each element.</summary>
+        public static VectorHP operator +(double r, VectorHP vector) {
+            qdouble[] ret = new qdouble[vector.Dim], v = vector.v;
+
+            for (int i = 0; i < ret.Length; i++) {
+                ret[i] = r + v[i];
+            }
+            return new VectorHP(ret, cloning: false);
+        }
+
+        /// <summary>Adds a scalar to each element.</summary>
+        public static VectorHP operator +(VectorHP vector, double r) => r + vector;
+
+        /// <summary>Computes an element-wise difference with a scalar.</summary>
+        public static VectorHP operator -(double r, VectorHP vector) {
+            qdouble[] ret = new qdouble[vector.Dim], v = vector.v;
+
+            for (int i = 0; i < ret.Length; i++) {
+                ret[i] = r - v[i];
+            }
+            return new VectorHP(ret, cloning: false);
+        }
+
+        /// <summary>Computes an element-wise difference with a scalar.</summary>
+        public static VectorHP operator -(VectorHP vector, double r) {
+            qdouble[] ret = new qdouble[vector.Dim], v = vector.v;
+
+            for (int i = 0; i < ret.Length; i++) {
+                ret[i] = v[i] - r;
+            }
+            return new VectorHP(ret, cloning: false);
+        }
+
+        /// <summary>Multiplies each element by a scalar.</summary>
+        public static VectorHP operator *(double r, VectorHP vector) {
+            qdouble[] ret = new qdouble[vector.Dim], v = vector.v;
+
+            for (int i = 0; i < ret.Length; i++) {
+                ret[i] = r * v[i];
+            }
+            return new VectorHP(ret, cloning: false);
+        }
+
+        /// <summary>Multiplies each element by a scalar.</summary>
+        public static VectorHP operator *(VectorHP vector, double r) => r * vector;
+
+        /// <summary>Computes an element-wise quotient with a scalar.</summary>
+        public static VectorHP operator /(double r, VectorHP vector) {
+            qdouble[] ret = new qdouble[vector.Dim], v = vector.v;
+
+            for (int i = 0; i < ret.Length; i++) {
+                ret[i] = r / v[i];
+            }
+            return new VectorHP(ret, cloning: false);
+        }
+
+        /// <summary>Computes an element-wise quotient with a scalar.</summary>
+        public static VectorHP operator /(VectorHP vector, double r) {
+            qdouble[] ret = new qdouble[vector.Dim], v = vector.v;
+
+            for (int i = 0; i < ret.Length; i++) {
+                ret[i] = v[i] / r;
+            }
+            return new VectorHP(ret, cloning: false);
+        }
+
+        // Route 64-bit integers through an exact conversion, including values beyond the precision of double.
+        /// <summary>Adds a scalar to each element.</summary>
+        public static VectorHP operator +(long r, VectorHP vector) => (ddouble)r + vector;
+
+        /// <summary>Adds a scalar to each element.</summary>
+        public static VectorHP operator +(VectorHP vector, long r) => vector + (ddouble)r;
+
+        /// <summary>Computes an element-wise difference with a scalar.</summary>
+        public static VectorHP operator -(long r, VectorHP vector) => (ddouble)r - vector;
+
+        /// <summary>Computes an element-wise difference with a scalar.</summary>
+        public static VectorHP operator -(VectorHP vector, long r) => vector - (ddouble)r;
+
+        /// <summary>Multiplies each element by a scalar.</summary>
+        public static VectorHP operator *(long r, VectorHP vector) => (ddouble)r * vector;
+
+        /// <summary>Multiplies each element by a scalar.</summary>
+        public static VectorHP operator *(VectorHP vector, long r) => vector * (ddouble)r;
+
+        /// <summary>Computes an element-wise quotient with a scalar.</summary>
+        public static VectorHP operator /(long r, VectorHP vector) => (ddouble)r / vector;
+
+        /// <summary>Computes an element-wise quotient with a scalar.</summary>
+        public static VectorHP operator /(VectorHP vector, long r) => vector / (ddouble)r;
+
+        /// <summary>Adds a scalar to each element.</summary>
+        public static VectorHP operator +(ulong r, VectorHP vector) => (ddouble)r + vector;
+
+        /// <summary>Adds a scalar to each element.</summary>
+        public static VectorHP operator +(VectorHP vector, ulong r) => vector + (ddouble)r;
+
+        /// <summary>Computes an element-wise difference with a scalar.</summary>
+        public static VectorHP operator -(ulong r, VectorHP vector) => (ddouble)r - vector;
+
+        /// <summary>Computes an element-wise difference with a scalar.</summary>
+        public static VectorHP operator -(VectorHP vector, ulong r) => vector - (ddouble)r;
+
+        /// <summary>Multiplies each element by a scalar.</summary>
+        public static VectorHP operator *(ulong r, VectorHP vector) => (ddouble)r * vector;
+
+        /// <summary>Multiplies each element by a scalar.</summary>
+        public static VectorHP operator *(VectorHP vector, ulong r) => vector * (ddouble)r;
+
+        /// <summary>Computes an element-wise quotient with a scalar.</summary>
+        public static VectorHP operator /(ulong r, VectorHP vector) => (ddouble)r / vector;
+
+        /// <summary>Computes an element-wise quotient with a scalar.</summary>
+        public static VectorHP operator /(VectorHP vector, ulong r) => vector / (ddouble)r;
+
         /// <summary>Computes the dot product.</summary>
         public static qdouble Dot(VectorHP vector1, VectorHP vector2) {
             if (vector1.Dim != vector2.Dim) {

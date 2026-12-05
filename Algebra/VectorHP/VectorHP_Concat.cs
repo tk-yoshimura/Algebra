@@ -13,7 +13,10 @@ namespace Algebra {
                 if (obj is VectorHP vector) {
                     v.AddRange(vector.v);
                 }
-                else if (obj is qdouble vdd) {
+                else if (obj is qdouble vqd) {
+                    v.Add(vqd);
+                }
+                else if (obj is ddouble vdd) {
                     v.Add(vdd);
                 }
                 else if (obj is double vd) {

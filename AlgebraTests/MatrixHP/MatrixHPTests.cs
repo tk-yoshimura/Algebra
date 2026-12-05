@@ -8,6 +8,37 @@ namespace AlgebraTests {
     [TestClass]
     public partial class MatrixHPTests {
         [TestMethod]
+        public void DoubleDoubleArrayConversionPreservesRectangularShapeAndCopiesStorage() {
+            ddouble standardValue = 1 + ddouble.Ldexp(ddouble.One, -80);
+            qdouble widenedValue = 1 + qdouble.Ldexp(qdouble.One, -80);
+            qdouble highValue = widenedValue + qdouble.Ldexp(qdouble.One, -160);
+            ddouble[,] input = { { standardValue, -2, 3 }, { 4, 5, 6 } };
+            MatrixHP matrix = input;
+
+            Assert.AreEqual(new MatrixHP(new qdouble[,] { { widenedValue, -2, 3 }, { 4, 5, 6 } }), matrix);
+            Assert.AreEqual(matrix, new MatrixHP(input));
+            input[0, 0] = 0;
+            Assert.AreEqual(widenedValue, matrix[0, 0]);
+
+            matrix[0, 0] = highValue;
+            ddouble[,] output = (ddouble[,])matrix;
+            Assert.AreEqual((2, 3), (output.GetLength(0), output.GetLength(1)));
+            Assert.AreEqual(standardValue, output[0, 0]);
+            Assert.AreEqual((ddouble)6, output[1, 2]);
+            output[0, 0] = 0;
+            Assert.AreEqual(highValue, matrix[0, 0]);
+        }
+
+        [TestMethod]
+        public void ConcatAcceptsBoxedDoubleDoubleWithoutRoundingToDouble() {
+            ddouble standardValue = 1 + ddouble.Ldexp(ddouble.One, -80);
+            qdouble widenedValue = 1 + qdouble.Ldexp(qdouble.One, -80);
+
+            MatrixHP matrix = MatrixHP.Concat(new object[,] { { standardValue, MatrixHP.Fill(1, 2) } });
+            Assert.AreEqual(new MatrixHP(new qdouble[,] { { widenedValue, 2 } }), matrix);
+        }
+
+        [TestMethod]
         public void CastsBetweenMatrixAndMatrixHPPreservePrecisionAndCopyStorage() {
             ddouble standardValue = 1 + ddouble.Ldexp(ddouble.One, -80);
             qdouble widenedValue = 1 + qdouble.Ldexp(qdouble.One, -80);
@@ -131,6 +162,30 @@ namespace AlgebraTests {
             Assert.AreEqual(new MatrixHP(new double[,] { { -1, 19 }, { 2, 43 } }), left * right);
             Assert.AreEqual((VectorHP)(6, 12), left * column);
             Assert.AreEqual((VectorHP)(-2, -1, 0), row * left);
+        }
+
+        [TestMethod]
+        public void DoubleDoubleArithmeticPreservesPrecisionInBothOperandOrders() {
+            ddouble scalar = 1 + ddouble.Ldexp(ddouble.One, -80);
+            qdouble widened = scalar;
+            qdouble delta = qdouble.Ldexp(qdouble.One, -160);
+            qdouble high = widened + delta;
+            MatrixHP matrix = new qdouble[,] { { high, 2 }, { -4, 8 } };
+
+            MatrixHP sum = new qdouble[,] { { high + widened, 2 + widened }, { -4 + widened, 8 + widened } };
+            MatrixHP product = new qdouble[,] { { high * widened, 2 * widened }, { -4 * widened, 8 * widened } };
+            MatrixHP difference = new qdouble[,] { { delta, 2 - widened }, { -4 - widened, 8 - widened } };
+            MatrixHP quotient = new qdouble[,] { { high / widened, 2 / widened }, { -4 / widened, 8 / widened } };
+            MatrixHP scalarQuotient = new qdouble[,] { { widened / high, widened / 2 }, { widened / -4, widened / 8 } };
+
+            Assert.AreEqual(sum, matrix + scalar);
+            Assert.AreEqual(sum, scalar + matrix);
+            Assert.AreEqual(difference, matrix - scalar);
+            Assert.AreEqual(-difference, scalar - matrix);
+            Assert.AreEqual(product, matrix * scalar);
+            Assert.AreEqual(product, scalar * matrix);
+            Assert.AreEqual(quotient, matrix / scalar);
+            Assert.AreEqual(scalarQuotient, scalar / matrix);
         }
 
         [TestMethod]

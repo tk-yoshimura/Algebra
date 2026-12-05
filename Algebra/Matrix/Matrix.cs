@@ -105,16 +105,7 @@ namespace Algebra {
 
         /// <summary>Copies a high-precision matrix with its elements rounded to double-double precision.</summary>
         public static explicit operator Matrix(MatrixHP matrix) {
-            ArgumentNullException.ThrowIfNull(matrix);
-
-            int rows = matrix.Rows, columns = matrix.Columns;
-            ddouble[,] elements = new ddouble[rows, columns];
-            for (int i = 0; i < rows; i++) {
-                for (int j = 0; j < columns; j++) {
-                    elements[i, j] = (ddouble)matrix.e[i, j];
-                }
-            }
-            return new Matrix(elements, cloning: false);
+            return new Matrix((ddouble[,])matrix, cloning: false);
         }
 
         /// <summary>The transpose of the matrix.</summary>

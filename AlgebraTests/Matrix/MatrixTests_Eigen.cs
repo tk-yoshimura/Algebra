@@ -5,6 +5,20 @@ using System;
 
 namespace AlgebraTests {
     public partial class MatrixTests {
+        [TestMethod]
+        [DataRow(-600)]
+        [DataRow(600)]
+        public void EigenvaluesOfScaled2x2MatrixAgreeAcrossPrecisions(int exponent) {
+            Matrix matrix = Matrix.ScaleB(new double[,] { { 2, 1 }, { 1, 2 } }, exponent);
+            ddouble[] values = Matrix.EigenValues(matrix);
+            qdouble[] valuesHP = MatrixHP.EigenValues(matrix);
+
+            Assert.AreEqual((ddouble)3, ddouble.Ldexp(values[0], -exponent));
+            Assert.AreEqual(ddouble.One, ddouble.Ldexp(values[1], -exponent));
+            Assert.AreEqual((qdouble)3, qdouble.Ldexp(valuesHP[0], -exponent));
+            Assert.AreEqual(qdouble.One, qdouble.Ldexp(valuesHP[1], -exponent));
+        }
+
         [TestMethod()]
         public void EigenValuesTest() {
             Matrix matrix = new double[,] { { 1, 2 }, { 4, 5 } };

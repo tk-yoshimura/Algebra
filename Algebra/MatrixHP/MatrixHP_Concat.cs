@@ -23,7 +23,7 @@ namespace Algebra {
                     else if (block is VectorHP vector) {
                         sizes[i, j] = (vector.Dim, 1);
                     }
-                    else if (block is qdouble || block is double || block is int || block is long || block is float || block is string) {
+                    else if (block is qdouble || block is ddouble || block is double || block is int || block is long || block is float || block is string) {
                         sizes[i, j] = (1, 1);
                     }
                     else {
@@ -69,8 +69,11 @@ namespace Algebra {
                     else if (block is VectorHP vector) {
                         m[row_range, column_ranges[j].start] = vector;
                     }
-                    else if (block is qdouble vmp) {
-                        m[row_ranges[i].start, column_ranges[j].start] = vmp;
+                    else if (block is qdouble vqd) {
+                        m[row_ranges[i].start, column_ranges[j].start] = vqd;
+                    }
+                    else if (block is ddouble vdd) {
+                        m[row_ranges[i].start, column_ranges[j].start] = vdd;
                     }
                     else if (block is double vd) {
                         m[row_ranges[i].start, column_ranges[j].start] = vd;

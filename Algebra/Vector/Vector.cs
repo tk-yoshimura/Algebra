@@ -115,13 +115,7 @@ namespace Algebra {
 
         /// <summary>Copies a high-precision vector with its elements rounded to double-double precision.</summary>
         public static explicit operator Vector(VectorHP vector) {
-            ArgumentNullException.ThrowIfNull(vector);
-
-            ddouble[] elements = new ddouble[vector.Dim];
-            for (int i = 0; i < elements.Length; i++) {
-                elements[i] = (ddouble)vector.v[i];
-            }
-            return new Vector(elements, cloning: false);
+            return new Vector((ddouble[])vector, cloning: false);
         }
 
         /// <summary>The row vector.</summary>

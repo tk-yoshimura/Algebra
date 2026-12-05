@@ -96,21 +96,7 @@ namespace Algebra {
                 throw new ArgumentException($"mismatch {nameof(matrix1.Columns)} {nameof(matrix2.Rows)}", $"{nameof(matrix1)},{nameof(matrix2)}");
             }
 
-            qdouble[,] ret = new qdouble[matrix1.Rows, matrix2.Columns], e1 = matrix1.e, e2 = matrix2.T.e;
-
-            for (int i = 0, c = matrix1.Columns; i < ret.GetLength(0); i++) {
-                for (int j = 0; j < ret.GetLength(1); j++) {
-                    qdouble s = 0d;
-
-                    for (int k = 0; k < c; k++) {
-                        s += e1[i, k] * e2[j, k];
-                    }
-
-                    ret[i, j] = s;
-                }
-            }
-
-            return new MatrixHP(ret, cloning: false);
+            return new MatrixHP(MatrixProducts.MultiplyTransposed(matrix1.e, matrix2.T.e), cloning: false);
         }
 
         /// <summary>Multiplies a matrix by a column vector.</summary>
@@ -119,20 +105,7 @@ namespace Algebra {
                 throw new ArgumentException($"mismatch {nameof(matrix.Columns)} {nameof(vector.Dim)}", $"{nameof(matrix)},{nameof(vector)}");
             }
 
-            qdouble[] ret = new qdouble[matrix.Rows], v = vector.v;
-            qdouble[,] e = matrix.e;
-
-            for (int i = 0; i < matrix.Rows; i++) {
-                qdouble s = 0d;
-
-                for (int j = 0; j < matrix.Columns; j++) {
-                    s += e[i, j] * v[j];
-                }
-
-                ret[i] = s;
-            }
-
-            return new VectorHP(ret, cloning: false);
+            return new VectorHP(MatrixProducts.Multiply(matrix.e, vector.v), cloning: false);
         }
 
         /// <summary>Multiplies a row vector by a matrix.</summary>
@@ -141,20 +114,7 @@ namespace Algebra {
                 throw new ArgumentException($"mismatch {nameof(vector.Dim)} {nameof(matrix.Rows)}", $"{nameof(vector)},{nameof(matrix)}");
             }
 
-            qdouble[] ret = new qdouble[matrix.Columns], v = vector.v;
-            qdouble[,] e = matrix.T.e;
-
-            for (int j = 0; j < matrix.Columns; j++) {
-                qdouble s = 0d;
-
-                for (int i = 0; i < matrix.Rows; i++) {
-                    s += v[i] * e[j, i];
-                }
-
-                ret[j] = s;
-            }
-
-            return new VectorHP(ret, cloning: false);
+            return new VectorHP(MatrixProducts.Multiply(matrix.T.e, vector.v), cloning: false);
         }
 
         /// <summary>Adds a scalar to each matrix element.</summary>
@@ -234,6 +194,223 @@ namespace Algebra {
             }
             return new MatrixHP(ret, cloning: false);
         }
+
+        /// <summary>Adds a scalar to each element.</summary>
+        public static MatrixHP operator +(ddouble r, MatrixHP matrix) {
+            int rows = matrix.Rows, columns = matrix.Columns;
+            qdouble[,] ret = new qdouble[rows, columns], e = matrix.e;
+
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < columns; j++) {
+                    ret[i, j] = r + e[i, j];
+                }
+            }
+            return new MatrixHP(ret, cloning: false);
+        }
+
+        /// <summary>Adds a scalar to each element.</summary>
+        public static MatrixHP operator +(MatrixHP matrix, ddouble r) => r + matrix;
+
+        /// <summary>Computes an element-wise difference with a scalar.</summary>
+        public static MatrixHP operator -(ddouble r, MatrixHP matrix) {
+            int rows = matrix.Rows, columns = matrix.Columns;
+            qdouble[,] ret = new qdouble[rows, columns], e = matrix.e;
+
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < columns; j++) {
+                    ret[i, j] = r - e[i, j];
+                }
+            }
+            return new MatrixHP(ret, cloning: false);
+        }
+
+        /// <summary>Computes an element-wise difference with a scalar.</summary>
+        public static MatrixHP operator -(MatrixHP matrix, ddouble r) {
+            int rows = matrix.Rows, columns = matrix.Columns;
+            qdouble[,] ret = new qdouble[rows, columns], e = matrix.e;
+
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < columns; j++) {
+                    ret[i, j] = e[i, j] - r;
+                }
+            }
+            return new MatrixHP(ret, cloning: false);
+        }
+
+        /// <summary>Multiplies each element by a scalar.</summary>
+        public static MatrixHP operator *(ddouble r, MatrixHP matrix) {
+            int rows = matrix.Rows, columns = matrix.Columns;
+            qdouble[,] ret = new qdouble[rows, columns], e = matrix.e;
+
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < columns; j++) {
+                    ret[i, j] = r * e[i, j];
+                }
+            }
+            return new MatrixHP(ret, cloning: false);
+        }
+
+        /// <summary>Multiplies each element by a scalar.</summary>
+        public static MatrixHP operator *(MatrixHP matrix, ddouble r) => r * matrix;
+
+        /// <summary>Computes an element-wise quotient with a scalar.</summary>
+        public static MatrixHP operator /(ddouble r, MatrixHP matrix) {
+            int rows = matrix.Rows, columns = matrix.Columns;
+            qdouble[,] ret = new qdouble[rows, columns], e = matrix.e;
+
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < columns; j++) {
+                    ret[i, j] = r / e[i, j];
+                }
+            }
+            return new MatrixHP(ret, cloning: false);
+        }
+
+        /// <summary>Computes an element-wise quotient with a scalar.</summary>
+        public static MatrixHP operator /(MatrixHP matrix, ddouble r) {
+            int rows = matrix.Rows, columns = matrix.Columns;
+            qdouble[,] ret = new qdouble[rows, columns], e = matrix.e;
+
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < columns; j++) {
+                    ret[i, j] = e[i, j] / r;
+                }
+            }
+            return new MatrixHP(ret, cloning: false);
+        }
+
+        /// <summary>Adds a scalar to each element.</summary>
+        public static MatrixHP operator +(double r, MatrixHP matrix) {
+            int rows = matrix.Rows, columns = matrix.Columns;
+            qdouble[,] ret = new qdouble[rows, columns], e = matrix.e;
+
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < columns; j++) {
+                    ret[i, j] = r + e[i, j];
+                }
+            }
+            return new MatrixHP(ret, cloning: false);
+        }
+
+        /// <summary>Adds a scalar to each element.</summary>
+        public static MatrixHP operator +(MatrixHP matrix, double r) => r + matrix;
+
+        /// <summary>Computes an element-wise difference with a scalar.</summary>
+        public static MatrixHP operator -(double r, MatrixHP matrix) {
+            int rows = matrix.Rows, columns = matrix.Columns;
+            qdouble[,] ret = new qdouble[rows, columns], e = matrix.e;
+
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < columns; j++) {
+                    ret[i, j] = r - e[i, j];
+                }
+            }
+            return new MatrixHP(ret, cloning: false);
+        }
+
+        /// <summary>Computes an element-wise difference with a scalar.</summary>
+        public static MatrixHP operator -(MatrixHP matrix, double r) {
+            int rows = matrix.Rows, columns = matrix.Columns;
+            qdouble[,] ret = new qdouble[rows, columns], e = matrix.e;
+
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < columns; j++) {
+                    ret[i, j] = e[i, j] - r;
+                }
+            }
+            return new MatrixHP(ret, cloning: false);
+        }
+
+        /// <summary>Multiplies each element by a scalar.</summary>
+        public static MatrixHP operator *(double r, MatrixHP matrix) {
+            int rows = matrix.Rows, columns = matrix.Columns;
+            qdouble[,] ret = new qdouble[rows, columns], e = matrix.e;
+
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < columns; j++) {
+                    ret[i, j] = r * e[i, j];
+                }
+            }
+            return new MatrixHP(ret, cloning: false);
+        }
+
+        /// <summary>Multiplies each element by a scalar.</summary>
+        public static MatrixHP operator *(MatrixHP matrix, double r) => r * matrix;
+
+        /// <summary>Computes an element-wise quotient with a scalar.</summary>
+        public static MatrixHP operator /(double r, MatrixHP matrix) {
+            int rows = matrix.Rows, columns = matrix.Columns;
+            qdouble[,] ret = new qdouble[rows, columns], e = matrix.e;
+
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < columns; j++) {
+                    ret[i, j] = r / e[i, j];
+                }
+            }
+            return new MatrixHP(ret, cloning: false);
+        }
+
+        /// <summary>Computes an element-wise quotient with a scalar.</summary>
+        public static MatrixHP operator /(MatrixHP matrix, double r) {
+            int rows = matrix.Rows, columns = matrix.Columns;
+            qdouble[,] ret = new qdouble[rows, columns], e = matrix.e;
+
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < columns; j++) {
+                    ret[i, j] = e[i, j] / r;
+                }
+            }
+            return new MatrixHP(ret, cloning: false);
+        }
+
+        // Route 64-bit integers through an exact conversion, including values beyond the precision of double.
+        /// <summary>Adds a scalar to each element.</summary>
+        public static MatrixHP operator +(long r, MatrixHP matrix) => (ddouble)r + matrix;
+
+        /// <summary>Adds a scalar to each element.</summary>
+        public static MatrixHP operator +(MatrixHP matrix, long r) => matrix + (ddouble)r;
+
+        /// <summary>Computes an element-wise difference with a scalar.</summary>
+        public static MatrixHP operator -(long r, MatrixHP matrix) => (ddouble)r - matrix;
+
+        /// <summary>Computes an element-wise difference with a scalar.</summary>
+        public static MatrixHP operator -(MatrixHP matrix, long r) => matrix - (ddouble)r;
+
+        /// <summary>Multiplies each element by a scalar.</summary>
+        public static MatrixHP operator *(long r, MatrixHP matrix) => (ddouble)r * matrix;
+
+        /// <summary>Multiplies each element by a scalar.</summary>
+        public static MatrixHP operator *(MatrixHP matrix, long r) => matrix * (ddouble)r;
+
+        /// <summary>Computes an element-wise quotient with a scalar.</summary>
+        public static MatrixHP operator /(long r, MatrixHP matrix) => (ddouble)r / matrix;
+
+        /// <summary>Computes an element-wise quotient with a scalar.</summary>
+        public static MatrixHP operator /(MatrixHP matrix, long r) => matrix / (ddouble)r;
+
+        /// <summary>Adds a scalar to each element.</summary>
+        public static MatrixHP operator +(ulong r, MatrixHP matrix) => (ddouble)r + matrix;
+
+        /// <summary>Adds a scalar to each element.</summary>
+        public static MatrixHP operator +(MatrixHP matrix, ulong r) => matrix + (ddouble)r;
+
+        /// <summary>Computes an element-wise difference with a scalar.</summary>
+        public static MatrixHP operator -(ulong r, MatrixHP matrix) => (ddouble)r - matrix;
+
+        /// <summary>Computes an element-wise difference with a scalar.</summary>
+        public static MatrixHP operator -(MatrixHP matrix, ulong r) => matrix - (ddouble)r;
+
+        /// <summary>Multiplies each element by a scalar.</summary>
+        public static MatrixHP operator *(ulong r, MatrixHP matrix) => (ddouble)r * matrix;
+
+        /// <summary>Multiplies each element by a scalar.</summary>
+        public static MatrixHP operator *(MatrixHP matrix, ulong r) => matrix * (ddouble)r;
+
+        /// <summary>Computes an element-wise quotient with a scalar.</summary>
+        public static MatrixHP operator /(ulong r, MatrixHP matrix) => (ddouble)r / matrix;
+
+        /// <summary>Computes an element-wise quotient with a scalar.</summary>
+        public static MatrixHP operator /(MatrixHP matrix, ulong r) => matrix / (ddouble)r;
 
         public static MatrixHP DiagonalAdd(MatrixHP matrix, qdouble r) {
             int n = int.Min(matrix.Rows, matrix.Columns);

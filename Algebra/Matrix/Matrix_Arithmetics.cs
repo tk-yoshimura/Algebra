@@ -96,21 +96,7 @@ namespace Algebra {
                 throw new ArgumentException($"mismatch {nameof(matrix1.Columns)} {nameof(matrix2.Rows)}", $"{nameof(matrix1)},{nameof(matrix2)}");
             }
 
-            ddouble[,] ret = new ddouble[matrix1.Rows, matrix2.Columns], e1 = matrix1.e, e2 = matrix2.T.e;
-
-            for (int i = 0, c = matrix1.Columns; i < ret.GetLength(0); i++) {
-                for (int j = 0; j < ret.GetLength(1); j++) {
-                    ddouble s = 0d;
-
-                    for (int k = 0; k < c; k++) {
-                        s += e1[i, k] * e2[j, k];
-                    }
-
-                    ret[i, j] = s;
-                }
-            }
-
-            return new Matrix(ret, cloning: false);
+            return new Matrix(MatrixProducts.MultiplyTransposed(matrix1.e, matrix2.T.e), cloning: false);
         }
 
         /// <summary>Multiplies a matrix by a column vector.</summary>
@@ -119,20 +105,7 @@ namespace Algebra {
                 throw new ArgumentException($"mismatch {nameof(matrix.Columns)} {nameof(vector.Dim)}", $"{nameof(matrix)},{nameof(vector)}");
             }
 
-            ddouble[] ret = new ddouble[matrix.Rows], v = vector.v;
-            ddouble[,] e = matrix.e;
-
-            for (int i = 0; i < matrix.Rows; i++) {
-                ddouble s = 0d;
-
-                for (int j = 0; j < matrix.Columns; j++) {
-                    s += e[i, j] * v[j];
-                }
-
-                ret[i] = s;
-            }
-
-            return new Vector(ret, cloning: false);
+            return new Vector(MatrixProducts.Multiply(matrix.e, vector.v), cloning: false);
         }
 
         /// <summary>Multiplies a row vector by a matrix.</summary>
@@ -141,20 +114,7 @@ namespace Algebra {
                 throw new ArgumentException($"mismatch {nameof(vector.Dim)} {nameof(matrix.Rows)}", $"{nameof(vector)},{nameof(matrix)}");
             }
 
-            ddouble[] ret = new ddouble[matrix.Columns], v = vector.v;
-            ddouble[,] e = matrix.T.e;
-
-            for (int j = 0; j < matrix.Columns; j++) {
-                ddouble s = 0d;
-
-                for (int i = 0; i < matrix.Rows; i++) {
-                    s += v[i] * e[j, i];
-                }
-
-                ret[j] = s;
-            }
-
-            return new Vector(ret, cloning: false);
+            return new Vector(MatrixProducts.Multiply(matrix.T.e, vector.v), cloning: false);
         }
 
         /// <summary>Adds a scalar to each matrix element.</summary>

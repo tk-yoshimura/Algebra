@@ -1,9 +1,25 @@
 ﻿using Algebra;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
+using DoubleDouble;
 
 namespace AlgebraTests {
     public partial class MatrixTests {
+        [TestMethod]
+        public void QrPreservesAColumnWhoseSquaredNormUnderflows() {
+            ddouble small = ddouble.Ldexp(ddouble.One, -600);
+            Matrix matrix = new ddouble[,] { { small, 1 }, { small, 0 } };
+            MatrixHP matrixHP = matrix;
+
+            (Matrix q, Matrix r) = Matrix.QR(matrix);
+            (MatrixHP qHP, MatrixHP rHP) = MatrixHP.QR(matrixHP);
+
+            Assert.IsTrue(Vector.ScaleB((matrix - q * r)[.., 0], 600).Norm < 1e-28);
+            Assert.IsTrue(VectorHP.ScaleB((matrixHP - qHP * rHP)[.., 0], 600).Norm < 1e-58);
+            Assert.IsTrue((q.T * q - Matrix.Identity(2)).Norm < 1e-28);
+            Assert.IsTrue((qHP.T * qHP - MatrixHP.Identity(2)).Norm < 1e-58);
+        }
+
         [TestMethod()]
         public void QRDecomposeTest() {
             foreach (Matrix matrix in MatrixTestCases.RegularMatrixs) {

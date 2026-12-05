@@ -38,6 +38,12 @@ namespace Algebra {
         /// <summary>Initializes a new instance.</summary>
         public VectorHP(params qdouble[] v) : this(v, cloning: true) { }
 
+        /// <summary>Copies the double-double elements into a high-precision vector.</summary>
+        public VectorHP(params ddouble[] v) {
+            ArgumentNullException.ThrowIfNull(v);
+            this.v = Array.ConvertAll(v, static value => (qdouble)value);
+        }
+
         /// <summary>Initializes a new instance.</summary>
         public VectorHP(params double[] v) : this(v.Length) {
             for (int i = 0; i < v.Length; i++) {
@@ -50,6 +56,12 @@ namespace Algebra {
 
         /// <summary>Initializes a new instance.</summary>
         public VectorHP(IReadOnlyCollection<qdouble> v) : this(v.ToArray(), cloning: false) { }
+
+        /// <summary>Copies the double-double elements into a high-precision vector.</summary>
+        public VectorHP(IEnumerable<ddouble> v) {
+            ArgumentNullException.ThrowIfNull(v);
+            this.v = v.Select(static value => (qdouble)value).ToArray();
+        }
 
         /// <summary>Initializes a new instance.</summary>
         public VectorHP(IEnumerable<double> v) : this(v.ToArray()) { }
@@ -93,6 +105,12 @@ namespace Algebra {
             return (qdouble[])vector.v.Clone();
         }
 
+        /// <summary>Copies the elements into an array, rounding them to double-double precision.</summary>
+        public static explicit operator ddouble[](VectorHP vector) {
+            ArgumentNullException.ThrowIfNull(vector);
+            return Array.ConvertAll(vector.v, static value => (ddouble)value);
+        }
+
         /// <summary>Converts between an array and this type.</summary>
         public static explicit operator double[](VectorHP vector) {
             qdouble[] v = vector.v;
@@ -110,6 +128,11 @@ namespace Algebra {
             return new VectorHP(arr);
         }
 
+        /// <summary>Creates a high-precision vector from a double-double array.</summary>
+        public static implicit operator VectorHP(ddouble[] arr) {
+            return new VectorHP(arr);
+        }
+
         /// <summary>Converts between an array and this type.</summary>
         public static implicit operator VectorHP(double[] arr) {
             return new VectorHP(arr);
@@ -118,12 +141,7 @@ namespace Algebra {
         /// <summary>Creates a high-precision copy of a double-double vector.</summary>
         public static implicit operator VectorHP(Vector vector) {
             ArgumentNullException.ThrowIfNull(vector);
-
-            qdouble[] elements = new qdouble[vector.Dim];
-            for (int i = 0; i < elements.Length; i++) {
-                elements[i] = vector.v[i];
-            }
-            return new VectorHP(elements, cloning: false);
+            return new VectorHP(vector.v);
         }
 
         /// <summary>The row vector.</summary>

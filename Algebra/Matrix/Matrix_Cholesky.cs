@@ -11,94 +11,54 @@ namespace Algebra {
             }
 
             int n = m.Size;
-
             if ((enable_check_symmetric && !IsSymmetric(m)) || !IsFinite(m)) {
                 return Invalid(n);
             }
-
             if (IsZero(m)) {
                 return Zero(n);
             }
 
             int exponent = (m.MaxExponent / 2) * 2;
-
-            Matrix u = ScaleB(m, -exponent);
-
-            ddouble[,] v = new ddouble[n, n];
-
-            for (int i = 0; i < n; i++) {
-                for (int j = 0; j < i; j++) {
-                    ddouble v_ij = u[i, j];
-                    for (int k = 0; k < j; k++) {
-                        v_ij -= v[i, k] * v[j, k];
-                    }
-                    v[i, j] = v_ij / v[j, j];
-                }
-
-                ddouble v_ii = u[i, i];
-                for (int k = 0; k < i; k++) {
-                    v_ii -= v[i, k] * v[i, k];
-                }
-                v[i, i] = ddouble.Sqrt(v_ii);
-            }
-
-            Matrix l = ScaleB(new Matrix(v, cloning: false), exponent / 2);
-
-            return l;
+            Matrix scaled = ScaleB(m, -exponent);
+            Matrix lower = new(CholeskyDecomposition.Factor(scaled.e), cloning: false);
+            return ScaleB(lower, exponent / 2);
         }
 
         /// <summary>Inverts a symmetric positive definite matrix.</summary>
         public static Matrix InversePositiveSymmetric(Matrix m, bool enable_check_symmetric = true) {
-            if (!IsSquare(m)) {
-                throw new ArgumentException("not square matrix", nameof(m));
-            }
+            Matrix lower = Cholesky(m, enable_check_symmetric);
+            return IsFinite(lower)
+                ? new Matrix(InvertCholeskyFactor(lower.e), cloning: false)
+                : Invalid(m.Size);
+        }
 
-            int n = m.Size;
-
-            if (!IsFinite(m)) {
-                return Invalid(n, n);
-            }
-
-            Matrix l = Cholesky(m, enable_check_symmetric);
-
-            if (!IsFinite(l)) {
-                return Invalid(n);
-            }
-
-            Matrix v = Identity(n);
-
-            for (int i = 0; i < n; i++) {
-                ddouble inv_mii = 1d / l.e[i, i];
-                for (int j = 0; j < n; j++) {
-                    v.e[i, j] *= inv_mii;
+        private static ddouble[,] InvertCholeskyFactor(ddouble[,] lower) {
+            int size = lower.GetLength(0);
+            ddouble[,] inverseLower = MatrixBuffer.Identity(size);
+            for (int i = 0; i < size; i++) {
+                ddouble reciprocal = 1d / lower[i, i];
+                for (int j = 0; j < size; j++) {
+                    inverseLower[i, j] *= reciprocal;
                 }
-
-                for (int j = i + 1; j < n; j++) {
-                    ddouble mul = l.e[j, i];
-                    for (int k = 0; k < n; k++) {
-                        v.e[j, k] -= v.e[i, k] * mul;
+                for (int j = i + 1; j < size; j++) {
+                    ddouble multiplier = lower[j, i];
+                    for (int k = 0; k < size; k++) {
+                        inverseLower[j, k] -= inverseLower[i, k] * multiplier;
                     }
                 }
             }
 
-            ddouble[,] ret = new ddouble[n, n];
-            v = v.T;
-
-            for (int i = 0; i < n; i++) {
+            ddouble[,] result = new ddouble[size, size];
+            for (int i = 0; i < size; i++) {
                 for (int j = 0; j <= i; j++) {
-                    ddouble s = 0d;
-
-                    for (int k = i; k < n; k++) {
-                        s += v.e[i, k] * v.e[j, k];
+                    ddouble sum = ddouble.Zero;
+                    for (int k = i; k < size; k++) {
+                        sum += inverseLower[k, i] * inverseLower[k, j];
                     }
-
-                    ret[i, j] = ret[j, i] = s;
+                    result[i, j] = result[j, i] = sum;
                 }
             }
-
-            Matrix w = new(ret, cloning: false);
-
-            return w;
+            return result;
         }
 
         /// <summary>Solves a linear system with a symmetric positive definite coefficient matrix.</summary>
@@ -107,43 +67,10 @@ namespace Algebra {
                 throw new ArgumentException("invalid size", $"{nameof(m)}, {nameof(v)}");
             }
 
-            int n = m.Size;
-
-            if (!IsFinite(m)) {
-                return Vector.Invalid(n);
-            }
-
-            Matrix l = Cholesky(m, enable_check_symmetric);
-
-            if (!IsFinite(l)) {
-                return Vector.Invalid(n);
-            }
-
-            v = v.Copy();
-
-            // Forward elimination
-            for (int i = 0; i < n; i++) {
-                ddouble inv_mii = 1d / l.e[i, i];
-                v[i] *= inv_mii;
-
-                for (int j = i + 1; j < n; j++) {
-                    ddouble mul = l.e[j, i];
-                    v[j] -= v[i] * mul;
-                }
-            }
-
-            // Backward substitution
-            for (int i = n - 1; i >= 0; i--) {
-                ddouble inv_mii = 1d / l.e[i, i];
-                v[i] *= inv_mii;
-
-                for (int j = i - 1; j >= 0; j--) {
-                    ddouble mul = l.e[i, j];
-                    v[j] -= v[i] * mul;
-                }
-            }
-
-            return v;
+            Matrix lower = Cholesky(m, enable_check_symmetric);
+            return IsFinite(lower)
+                ? new Vector(CholeskyDecomposition.Solve(lower.e, v.v), cloning: false)
+                : Vector.Invalid(m.Size);
         }
     }
 }

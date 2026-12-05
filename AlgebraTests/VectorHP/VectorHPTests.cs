@@ -8,6 +8,37 @@ namespace AlgebraTests {
     [TestClass]
     public class VectorHPTests {
         [TestMethod]
+        public void DoubleDoubleArrayAndSequenceConversionsPreservePrecisionAndCopyStorage() {
+            ddouble standardValue = 1 + ddouble.Ldexp(ddouble.One, -80);
+            qdouble widenedValue = 1 + qdouble.Ldexp(qdouble.One, -80);
+            qdouble highValue = widenedValue + qdouble.Ldexp(qdouble.One, -160);
+            ddouble[] input = [standardValue, -2, 3];
+            VectorHP vector = input;
+            VectorHP fromEnumerable = new(input.Where(value => value > 0));
+
+            Assert.AreEqual((VectorHP)(widenedValue, -2, 3), vector);
+            Assert.AreEqual((VectorHP)(widenedValue, 3), fromEnumerable);
+            Assert.AreEqual(vector, new VectorHP(standardValue, -2, 3));
+            Assert.AreEqual((VectorHP)(1, 2), new VectorHP(1, 2));
+            input[0] = 0;
+            Assert.AreEqual(widenedValue, vector[0]);
+
+            vector[0] = highValue;
+            ddouble[] output = (ddouble[])vector;
+            CollectionAssert.AreEqual(new ddouble[] { standardValue, -2, 3 }, output);
+            output[0] = 0;
+            Assert.AreEqual(highValue, vector[0]);
+        }
+
+        [TestMethod]
+        public void ConcatAcceptsBoxedDoubleDoubleWithoutRoundingToDouble() {
+            ddouble standardValue = 1 + ddouble.Ldexp(ddouble.One, -80);
+            qdouble widenedValue = 1 + qdouble.Ldexp(qdouble.One, -80);
+
+            Assert.AreEqual((VectorHP)(widenedValue, 2, 3), VectorHP.Concat(standardValue, (VectorHP)(2, 3)));
+        }
+
+        [TestMethod]
         public void CastsBetweenVectorAndVectorHPPreservePrecisionAndCopyStorage() {
             ddouble standardValue = 1 + ddouble.Ldexp(ddouble.One, -80);
             qdouble widenedValue = 1 + qdouble.Ldexp(qdouble.One, -80);
@@ -120,6 +151,27 @@ namespace AlgebraTests {
 
             CollectionAssert.AreEqual(new (int, qdouble)[] { (0, 8), (1, -3), (2, 5) }, vector.ToArray());
             Assert.AreEqual(0, vector[..0].Dim);
+        }
+
+        [TestMethod]
+        public void DoubleDoubleArithmeticPreservesPrecisionInBothOperandOrders() {
+            ddouble scalar = 1 + ddouble.Ldexp(ddouble.One, -80);
+            qdouble widened = scalar;
+            qdouble delta = qdouble.Ldexp(qdouble.One, -160);
+            qdouble high = widened + delta;
+            VectorHP vector = (high, 2);
+
+            VectorHP sum = (high + widened, 2 + widened);
+            VectorHP product = (high * widened, 2 * widened);
+
+            Assert.AreEqual(sum, vector + scalar);
+            Assert.AreEqual(sum, scalar + vector);
+            Assert.AreEqual((VectorHP)(delta, 2 - widened), vector - scalar);
+            Assert.AreEqual((VectorHP)(-delta, widened - 2), scalar - vector);
+            Assert.AreEqual(product, vector * scalar);
+            Assert.AreEqual(product, scalar * vector);
+            Assert.AreEqual((VectorHP)(high / widened, 2 / widened), vector / scalar);
+            Assert.AreEqual((VectorHP)(widened / high, widened / 2), scalar / vector);
         }
 
         [TestMethod]

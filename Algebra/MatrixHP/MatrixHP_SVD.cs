@@ -22,7 +22,7 @@ namespace Algebra {
             int exponent = m.MaxExponent;
             qdouble[][] scaledColumns = Array.ConvertAll(ScaleB(m, -exponent).Verticals, column => column.v);
             var (left, singularValues, right) = SingularValueDecomposition.Compute(
-                scaledColumns, rows, (qdouble)double.ScaleB(1d, -200), max_sweep: 8L * columns);
+                scaledColumns, rows, toleranceExponent: -200, max_sweep: 8L * columns);
 
             MatrixHP u = HConcat(Array.ConvertAll(left, column => new VectorHP(column, cloning: false)));
             MatrixHP v = HConcat(Array.ConvertAll(right, column => new VectorHP(column, cloning: false)));

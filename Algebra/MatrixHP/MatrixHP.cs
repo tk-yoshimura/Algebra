@@ -65,6 +65,19 @@ namespace Algebra {
         /// <param name="m">The array of matrix elements.</param>
         public MatrixHP(qdouble[,] m) : this(m, cloning: true) { }
 
+        /// <summary>Copies the double-double elements into a high-precision matrix.</summary>
+        public MatrixHP(ddouble[,] m) {
+            ArgumentNullException.ThrowIfNull(m);
+
+            int rows = m.GetLength(0), columns = m.GetLength(1);
+            this.e = new qdouble[rows, columns];
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < columns; j++) {
+                    e[i, j] = m[i, j];
+                }
+            }
+        }
+
         /// <summary>The number of rows.</summary>
         public int Rows => e.GetLength(0);
 
@@ -91,6 +104,20 @@ namespace Algebra {
             return (qdouble[,])matrix.e.Clone();
         }
 
+        /// <summary>Copies the elements into an array, rounding them to double-double precision.</summary>
+        public static explicit operator ddouble[,](MatrixHP matrix) {
+            ArgumentNullException.ThrowIfNull(matrix);
+
+            int rows = matrix.Rows, columns = matrix.Columns;
+            ddouble[,] elements = new ddouble[rows, columns];
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < columns; j++) {
+                    elements[i, j] = (ddouble)matrix.e[i, j];
+                }
+            }
+            return elements;
+        }
+
         /// <summary>Converts between an array and this type.</summary>
         public static explicit operator double[,](MatrixHP matrix) {
             qdouble[,] e = matrix.e;
@@ -110,6 +137,11 @@ namespace Algebra {
             return new MatrixHP(arr);
         }
 
+        /// <summary>Creates a high-precision matrix from a double-double array.</summary>
+        public static implicit operator MatrixHP(ddouble[,] arr) {
+            return new MatrixHP(arr);
+        }
+
         /// <summary>Converts between an array and this type.</summary>
         public static implicit operator MatrixHP(double[,] arr) {
             return new MatrixHP(arr);
@@ -118,15 +150,7 @@ namespace Algebra {
         /// <summary>Creates a high-precision copy of a double-double matrix.</summary>
         public static implicit operator MatrixHP(Matrix matrix) {
             ArgumentNullException.ThrowIfNull(matrix);
-
-            int rows = matrix.Rows, columns = matrix.Columns;
-            qdouble[,] elements = new qdouble[rows, columns];
-            for (int i = 0; i < rows; i++) {
-                for (int j = 0; j < columns; j++) {
-                    elements[i, j] = matrix.e[i, j];
-                }
-            }
-            return new MatrixHP(elements, cloning: false);
+            return new MatrixHP(matrix.e);
         }
 
         /// <summary>The transpose of the matrix.</summary>
