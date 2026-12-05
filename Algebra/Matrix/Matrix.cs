@@ -238,7 +238,7 @@ namespace Algebra {
         }
 
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        public Vector[] Horizontals => (new Vector[Rows]).Select((_, idx) => Horizontal(idx)).ToArray();
+        public Vector[] Horizontals => [.. (new Vector[Rows]).Select((_, idx) => Horizontal(idx))];
 
         /// <summary>列ベクトル</summary>
         /// <param name="column_index">列</param>
@@ -253,7 +253,7 @@ namespace Algebra {
         }
 
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        public Vector[] Verticals => (new Vector[Columns]).Select((_, idx) => Vertical(idx)).ToArray();
+        public Vector[] Verticals => [.. (new Vector[Columns]).Select((_, idx) => Vertical(idx))];
 
         /// <summary>対角成分</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]

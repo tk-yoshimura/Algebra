@@ -303,8 +303,8 @@ namespace Algebra {
             IOrderedEnumerable<(ddouble val, Vector vec)> eigens_sorted =
                 eigens.eigen_values.Zip(eigens.eigen_vectors).OrderByDescending(item => ddouble.Abs(item.First));
 
-            ddouble[] eigen_values_sorted = eigens_sorted.Select(item => item.val).ToArray();
-            Vector[] eigen_vectors_sorted = eigens_sorted.Select(item => item.vec).ToArray();
+            ddouble[] eigen_values_sorted = [.. eigens_sorted.Select(item => item.val)];
+            Vector[] eigen_vectors_sorted = [.. eigens_sorted.Select(item => item.vec)];
 
             return (eigen_values_sorted, eigen_vectors_sorted);
         }
@@ -328,7 +328,7 @@ namespace Algebra {
                 rates[i] = rate;
             }
 
-            int[] indexes = rates.Select(item => (item.index, item.val)).OrderBy(item => item.val).Select(item => item.index).ToArray();
+            int[] indexes = [.. rates.Select(item => (item.index, item.val)).OrderBy(item => item.val).Select(item => item.index)];
 
             Matrix m_perm = m[indexes, indexes];
 

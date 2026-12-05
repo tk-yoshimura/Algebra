@@ -12,7 +12,7 @@ namespace Algebra {
 
             int n = m.Size;
 
-            int[] ps = (new int[n]).Select((_, idx) => idx).ToArray();
+            int[] ps = [.. (new int[n]).Select((_, idx) => idx)];
             int pivot_det = 1;
 
             if (!IsFinite(m)) {

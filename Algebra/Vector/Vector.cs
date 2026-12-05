@@ -41,7 +41,7 @@ namespace Algebra {
 
         /// <summary>コンストラクタ</summary>
         public Vector(IEnumerable<ddouble> v) {
-            this.v = v.ToArray();
+            this.v = [.. v];
         }
 
         /// <summary>コンストラクタ</summary>

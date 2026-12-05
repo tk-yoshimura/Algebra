@@ -30,7 +30,7 @@ namespace Algebra {
             int exponent = m.MaxExponent;
 
             List<Vector> us = [.. ScaleB(m, -exponent).Verticals], vs = [.. Identity(col).Verticals];
-            ddouble[] sqnorms = us.Select(u => u.SquareNorm).ToArray();
+            ddouble[] sqnorms = [.. us.Select(u => u.SquareNorm)];
 
             // jacobi rotate cos, sin
             static (ddouble c, ddouble s) jacobi_coef(ddouble dot_ii, ddouble dot_ij, ddouble dot_jj) {
@@ -118,13 +118,13 @@ namespace Algebra {
             }
 
             // reorder by eigen value
-            int[] order = sigmas.Select((d, idx) => (d, idx))
+            int[] order = [.. sigmas.Select((d, idx) => (d, idx))
                 .OrderByDescending(item => ddouble.Abs(item.d))
-                .Select(item => item.idx).ToArray();
+                .Select(item => item.idx)];
 
-            sigmas = order.Select(idx => sigmas[idx]).ToArray();
-            us = order.Select(idx => us[idx]).ToList();
-            vs = order.Select(idx => vs[idx]).ToList();
+            sigmas = [.. order.Select(idx => sigmas[idx])];
+            us = [.. order.Select(idx => us[idx])];
+            vs = [.. order.Select(idx => vs[idx])];
 
             // truncate near zero eigen
             for (int i = 0; i < sigmas.Length; i++) {

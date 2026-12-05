@@ -68,8 +68,8 @@ namespace Algebra {
 
         /// <summary>配列インデクサ</summary>
         public Vector this[IEnumerable<int> indexes] {
-            get => this[indexes.ToArray()];
-            set => this[indexes.ToArray()] = value;
+            get => this[[.. indexes]];
+            set => this[[.. indexes]] = value;
         }
     }
 }

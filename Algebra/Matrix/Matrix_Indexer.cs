@@ -144,8 +144,8 @@ namespace Algebra {
 
         /// <summary>配列インデクサ</summary>
         public Matrix this[IEnumerable<int> row_indexes, IEnumerable<int> column_indexes] {
-            get => this[row_indexes.ToArray(), column_indexes.ToArray()];
-            set => this[row_indexes.ToArray(), column_indexes.ToArray()] = value;
+            get => this[[.. row_indexes], [.. column_indexes]];
+            set => this[[.. row_indexes], [.. column_indexes]] = value;
         }
 
         /// <summary>配列インデクサ</summary>
@@ -180,8 +180,8 @@ namespace Algebra {
 
         /// <summary>配列インデクサ</summary>
         public Matrix this[IEnumerable<int> row_indexes, Range column_range] {
-            get => this[row_indexes.ToArray(), column_range];
-            set => this[row_indexes.ToArray(), column_range] = value;
+            get => this[[.. row_indexes], column_range];
+            set => this[[.. row_indexes], column_range] = value;
         }
 
         /// <summary>配列インデクサ</summary>
@@ -216,8 +216,8 @@ namespace Algebra {
 
         /// <summary>配列インデクサ</summary>
         public Matrix this[Range row_range, IEnumerable<int> column_indexes] {
-            get => this[row_range, column_indexes.ToArray()];
-            set => this[row_range, column_indexes.ToArray()] = value;
+            get => this[row_range, [.. column_indexes]];
+            set => this[row_range, [.. column_indexes]] = value;
         }
     }
 }
