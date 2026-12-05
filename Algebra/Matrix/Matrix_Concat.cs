@@ -3,9 +3,9 @@ using System;
 using System.Linq;
 
 namespace Algebra {
-    ///<summary>行列クラス</summary>
+    /// <summary>Represents a matrix.</summary>
     public partial class Matrix {
-        /// <summary>結合</summary>
+        /// <summary>Concatenates the inputs.</summary>
         public static Matrix Concat(object[,] blocks) {
             if (blocks.GetLength(0) < 1 || blocks.GetLength(1) < 1) {
                 throw new ArgumentException("empty array", nameof(blocks));
@@ -93,7 +93,7 @@ namespace Algebra {
             return m;
         }
 
-        /// <summary>結合</summary>
+        /// <summary>Concatenates the inputs.</summary>
         public static Matrix Concat(Matrix[,] blocks) {
             if (blocks.GetLength(0) < 1 || blocks.GetLength(1) < 1) {
                 throw new ArgumentException("empty array", nameof(blocks));
@@ -147,7 +147,7 @@ namespace Algebra {
             return m;
         }
 
-        /// <summary>Row方向に結合</summary>
+        /// <summary>Concatenates inputs vertically.</summary>
         public static Matrix VConcat(params Vector[] vectors) {
             if (vectors.Length < 1) {
                 throw new ArgumentException("empty array", nameof(vectors));
@@ -168,7 +168,7 @@ namespace Algebra {
             return m;
         }
 
-        /// <summary>Row方向に結合</summary>
+        /// <summary>Concatenates inputs vertically.</summary>
         public static Matrix VConcat(params Matrix[] matrixs) {
             if (matrixs.Length < 1) {
                 throw new ArgumentException("empty array", nameof(matrixs));
@@ -191,7 +191,7 @@ namespace Algebra {
             return m;
         }
 
-        /// <summary>Colomn方向に結合</summary>
+        /// <summary>Concatenates inputs horizontally.</summary>
         public static Matrix HConcat(params Vector[] vectors) {
             if (vectors.Length < 1) {
                 throw new ArgumentException("empty array", nameof(vectors));
@@ -212,7 +212,7 @@ namespace Algebra {
             return m;
         }
 
-        /// <summary>Colomn方向に結合</summary>
+        /// <summary>Concatenates inputs horizontally.</summary>
         public static Matrix HConcat(params Matrix[] matrixs) {
             if (matrixs.Length < 1) {
                 throw new ArgumentException("empty array", nameof(matrixs));

@@ -128,7 +128,7 @@ namespace AlgebraTests {
             new Matrix(new double[,]{ { -5, 8, 3, 1, 4, -3 }, { 8, -9, 7, 8, -3, -6 }, { -3, -3, -2, -8, -5, 5 }, { -9, 9, -6, -4, -2, -9 }, { -6, 4, -5, 6, -6, 6 }, { -3, -1, -10, 9, -7, -9 } }),
         ];
 
-        public static readonly Matrix[] PositiveMatrixs = RegularMatrixs.Select(m => m * m.T).ToArray();
+        public static readonly Matrix[] PositiveMatrixs = [.. RegularMatrixs.Select(m => m * m.T)];
 
         public static readonly Matrix[] LargeMatrixs = [
             new Matrix(new double[,]{
