@@ -3,9 +3,9 @@ using System;
 using System.Collections.Generic;
 
 namespace Algebra {
-    ///<summary>ベクトルクラス</summary>
+    /// <summary>Represents a vector.</summary>
     public partial class VectorHP {
-        /// <summary>結合</summary>
+        /// <summary>Concatenates the inputs.</summary>
         public static VectorHP Concat(params object[] blocks) {
             List<qdouble> v = [];
 
@@ -39,7 +39,7 @@ namespace Algebra {
             return new VectorHP(v);
         }
 
-        /// <summary>結合</summary>
+        /// <summary>Concatenates the inputs.</summary>
         public static VectorHP Concat(params VectorHP[] blocks) {
             List<qdouble> v = [];
 

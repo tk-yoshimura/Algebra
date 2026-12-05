@@ -2,9 +2,9 @@
 using System;
 
 namespace Algebra {
-    /// <summary>行列クラス</summary>
+    /// <summary>Represents a matrix.</summary>
     public partial class MatrixHP {
-        /// <summary>QR分解</summary>
+        /// <summary>Computes the QR decomposition.</summary>
         public static (MatrixHP q, MatrixHP r) QR(MatrixHP m) {
             if (!IsSquare(m)) {
                 throw new ArgumentException("invalid size", nameof(m));
@@ -16,7 +16,7 @@ namespace Algebra {
                 return (Invalid(n), Invalid(n));
             }
             if (IsZero(m)) {
-                return (Zero(n), Zero(n));
+                return (Identity(n), Zero(n));
             }
 
             int exponent = m.MaxExponent;

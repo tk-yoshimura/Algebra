@@ -3,9 +3,9 @@ using System;
 using System.Collections.Generic;
 
 namespace Algebra {
-    ///<summary>ベクトルクラス</summary>
+    /// <summary>Represents a vector.</summary>
     public partial class Vector {
-        /// <summary>結合</summary>
+        /// <summary>Concatenates the inputs.</summary>
         public static Vector Concat(params object[] blocks) {
             List<ddouble> v = [];
 
@@ -39,7 +39,7 @@ namespace Algebra {
             return new Vector(v);
         }
 
-        /// <summary>結合</summary>
+        /// <summary>Concatenates the inputs.</summary>
         public static Vector Concat(params Vector[] blocks) {
             List<ddouble> v = [];
 

@@ -7,7 +7,7 @@ using System.Linq;
 using System.Numerics;
 
 namespace Algebra {
-    /// <summary>行列クラス</summary>
+    /// <summary>Represents a matrix.</summary>
     [DebuggerDisplay("{ToString(),nq}")]
     public partial class MatrixHP :
         ICloneable, IFormattable,
@@ -20,27 +20,39 @@ namespace Algebra {
 
         internal readonly qdouble[,] e;
 
-        /// <summary>コンストラクタ</summary>
-        /// <param name="m">行列要素配列</param>
+        /// <summary>Initializes a new instance.</summary>
+        /// <param name="m">The array of matrix elements.</param>
         protected MatrixHP(qdouble[,] m, bool cloning) {
+            ArgumentNullException.ThrowIfNull(m);
             this.e = cloning ? (qdouble[,])m.Clone() : m;
+
+            for (int i = 0; i < Rows; i++) {
+                for (int j = 0; j < Columns; j++) {
+                    e[i, j] ??= qdouble.Zero;
+                }
+            }
         }
 
-        /// <summary>コンストラクタ </summary>
-        /// <param name="rows">行数</param>
-        /// <param name="columns">列数</param>
+        /// <summary>Initializes a new instance.</summary>
+        /// <param name="rows">The number of rows.</param>
+        /// <param name="columns">The number of columns.</param>
         protected MatrixHP(int rows, int columns) {
             if (rows <= 0 || columns <= 0) {
                 throw new ArgumentOutOfRangeException($"{nameof(rows)},{nameof(columns)}");
             }
 
             this.e = new qdouble[rows, columns];
+
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < columns; j++) {
+                    e[i, j] = qdouble.Zero;
+                }
+            }
         }
 
-        /// <summary>コンストラクタ</summary>
-        /// <param name="m">行列要素配列</param>
-        public MatrixHP(double[,] m) : this(m.GetLength(0), m.GetLength(1)) {
-            ArgumentNullException.ThrowIfNull(m, nameof(m));
+        /// <summary>Initializes a new instance.</summary>
+        /// <param name="m">The array of matrix elements.</param>
+        public MatrixHP(double[,] m) : this((m ?? throw new ArgumentNullException(nameof(m))).GetLength(0), m.GetLength(1)) {
 
             for (int i = 0; i < Rows; i++) {
                 for (int j = 0; j < Columns; j++) {
@@ -49,20 +61,20 @@ namespace Algebra {
             }
         }
 
-        /// <summary>コンストラクタ</summary>
-        /// <param name="m">行列要素配列</param>
+        /// <summary>Initializes a new instance.</summary>
+        /// <param name="m">The array of matrix elements.</param>
         public MatrixHP(qdouble[,] m) : this(m, cloning: true) { }
 
-        /// <summary>行数</summary>
+        /// <summary>The number of rows.</summary>
         public int Rows => e.GetLength(0);
 
-        /// <summary>列数</summary>
+        /// <summary>The number of columns.</summary>
         public int Columns => e.GetLength(1);
 
-        /// <summary>形状</summary>
+        /// <summary>The shape as a pair of row and column counts.</summary>
         public (int rows, int columns) Shape => (e.GetLength(0), e.GetLength(1));
 
-        /// <summary>サイズ(正方行列のときのみ有効)</summary>
+        /// <summary>The size of a square matrix.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public int Size {
             get {
@@ -74,12 +86,12 @@ namespace Algebra {
             }
         }
 
-        /// <summary>キャスト</summary>
+        /// <summary>Converts between an array and this type.</summary>
         public static implicit operator qdouble[,](MatrixHP matrix) {
             return (qdouble[,])matrix.e.Clone();
         }
 
-        /// <summary>キャスト</summary>
+        /// <summary>Converts between an array and this type.</summary>
         public static explicit operator double[,](MatrixHP matrix) {
             qdouble[,] e = matrix.e;
             double[,] ret = new double[e.GetLength(0), e.GetLength(1)];
@@ -93,21 +105,35 @@ namespace Algebra {
             return ret;
         }
 
-        /// <summary>キャスト</summary>
+        /// <summary>Converts between an array and this type.</summary>
         public static implicit operator MatrixHP(qdouble[,] arr) {
             return new MatrixHP(arr);
         }
 
-        /// <summary>キャスト</summary>
+        /// <summary>Converts between an array and this type.</summary>
         public static implicit operator MatrixHP(double[,] arr) {
             return new MatrixHP(arr);
         }
 
-        /// <summary>転置</summary>
+        /// <summary>Creates a high-precision copy of a double-double matrix.</summary>
+        public static implicit operator MatrixHP(Matrix matrix) {
+            ArgumentNullException.ThrowIfNull(matrix);
+
+            int rows = matrix.Rows, columns = matrix.Columns;
+            qdouble[,] elements = new qdouble[rows, columns];
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < columns; j++) {
+                    elements[i, j] = matrix.e[i, j];
+                }
+            }
+            return new MatrixHP(elements, cloning: false);
+        }
+
+        /// <summary>The transpose of the matrix.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public MatrixHP T => Transpose(this);
 
-        /// <summary>転置</summary>
+        /// <summary>The transpose of the matrix.</summary>
         public static MatrixHP Transpose(MatrixHP m) {
             MatrixHP ret = new(m.Columns, m.Rows);
 
@@ -120,11 +146,11 @@ namespace Algebra {
             return ret;
         }
 
-        /// <summary>逆行列</summary>
+        /// <summary>The inverse matrix.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public MatrixHP Inverse => Invert(this);
 
-        /// <summary>逆行列</summary>
+        /// <summary>The inverse matrix.</summary>
         public static MatrixHP Invert(MatrixHP m) {
             if (IsZero(m) || !IsFinite(m)) {
                 return Invalid(m.Columns, m.Rows);
@@ -142,23 +168,22 @@ namespace Algebra {
 
                 return GaussianEliminate(m);
             }
-            else if (m.Rows < m.Columns) {
-                MatrixHP mt = m.T, mr = m * mt;
-                return mt * InversePositiveSymmetric(mr, enable_check_symmetric: false);
-            }
-            else {
-                MatrixHP mt = m.T, mr = mt * m;
-                return InversePositiveSymmetric(mr, enable_check_symmetric: false) * mt;
-            }
+
+            int exponent = m.MaxExponent;
+            MatrixHP scaled = ScaleB(m, -exponent), transposed = scaled.T;
+            MatrixHP inverse = m.Rows < m.Columns
+                ? transposed * InversePositiveSymmetric(scaled * transposed, enable_check_symmetric: false)
+                : InversePositiveSymmetric(transposed * scaled, enable_check_symmetric: false) * transposed;
+            return ScaleB(inverse, -exponent);
         }
 
-        /// <summary>ノルム</summary>
+        /// <summary>The norm.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public qdouble Norm =>
             IsFinite(this) ? (IsZero(this) ? 0d : qdouble.Ldexp(qdouble.Sqrt(ScaleB(this, -MaxExponent).SquareNorm), MaxExponent))
             : !IsValid(this) ? qdouble.NaN : qdouble.PositiveInfinity;
 
-        /// <summary>ノルム2乗</summary>
+        /// <summary>The squared norm.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public qdouble SquareNorm {
             get {
@@ -174,7 +199,7 @@ namespace Algebra {
             }
         }
 
-        /// <summary>合計</summary>
+        /// <summary>The sum of the elements.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public qdouble Sum {
             get {
@@ -190,11 +215,11 @@ namespace Algebra {
             }
         }
 
-        /// <summary>平均</summary>
+        /// <summary>The arithmetic mean of the elements.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public qdouble Mean => Sum / checked(Rows * Columns);
 
-        /// <summary>最大指数</summary>
+        /// <summary>The largest base-two exponent among finite elements.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public int MaxExponent {
             get {
@@ -212,7 +237,7 @@ namespace Algebra {
             }
         }
 
-        /// <summary>2べき乗スケーリング</summary>
+        /// <summary>Scales each element by a power of two.</summary>
         public static MatrixHP ScaleB(MatrixHP matrix, int n) {
             MatrixHP ret = matrix.Copy();
 
@@ -225,8 +250,8 @@ namespace Algebra {
             return ret;
         }
 
-        /// <summary>行ベクトル</summary>
-        /// <param name="row_index">行</param>
+        /// <summary>The row vector.</summary>
+        /// <param name="row_index">The row index.</param>
         public VectorHP Horizontal(int row_index) {
             VectorHP ret = VectorHP.Zero(Columns);
 
@@ -240,8 +265,8 @@ namespace Algebra {
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public VectorHP[] Horizontals => [.. (new VectorHP[Rows]).Select((_, idx) => Horizontal(idx))];
 
-        /// <summary>列ベクトル</summary>
-        /// <param name="column_index">列</param>
+        /// <summary>The column vector.</summary>
+        /// <param name="column_index">The column index.</param>
         public VectorHP Vertical(int column_index) {
             VectorHP ret = VectorHP.Zero(Rows);
 
@@ -255,7 +280,7 @@ namespace Algebra {
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public VectorHP[] Verticals => [.. (new VectorHP[Columns]).Select((_, idx) => Vertical(idx))];
 
-        /// <summary>対角成分</summary>
+        /// <summary>The diagonal elements.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public qdouble[] Diagonals {
             get {
@@ -296,20 +321,20 @@ namespace Algebra {
             return new VectorHP(v, cloning: false);
         }
 
-        /// <summary>ゼロ行列</summary>
-        /// <param name="rows">行数</param>
-        /// <param name="columns">列数</param>
+        /// <summary>Creates a zero matrix.</summary>
+        /// <param name="rows">The number of rows.</param>
+        /// <param name="columns">The number of columns.</param>
         public static MatrixHP Zero(int rows, int columns) {
             return new MatrixHP(rows, columns);
         }
 
-        /// <summary>ゼロ行列</summary>
-        /// <param name="size"行列サイズ</param>
+        /// <summary>Creates a zero matrix.</summary>
+        /// <param name="size">The size of the square matrix.</param>
         public static MatrixHP Zero(int size) {
             return new MatrixHP(size, size);
         }
 
-        /// <summary>定数行列</summary>
+        /// <summary>Creates a matrix filled with the specified value.</summary>
         public static MatrixHP Fill(int rows, int columns, qdouble value) {
             qdouble[,] v = new qdouble[rows, columns];
 
@@ -322,13 +347,13 @@ namespace Algebra {
             return new MatrixHP(v, cloning: false);
         }
 
-        /// <summary>定数行列</summary>
+        /// <summary>Creates a matrix filled with the specified value.</summary>
         public static MatrixHP Fill(int size, qdouble value) {
             return Fill(size, size, value);
         }
 
-        /// <summary>単位行列</summary>
-        /// <param name="size">行列サイズ</param>
+        /// <summary>Creates an identity matrix.</summary>
+        /// <param name="size">The size of the square matrix.</param>
         public static MatrixHP Identity(int size) {
             MatrixHP ret = new(size, size);
 
@@ -341,25 +366,25 @@ namespace Algebra {
             return ret;
         }
 
-        /// <summary>不正な行列</summary>
-        /// <param name="rows">行数</param>
-        /// <param name="columns">列数</param>
+        /// <summary>Creates a matrix filled with NaN.</summary>
+        /// <param name="rows">The number of rows.</param>
+        /// <param name="columns">The number of columns.</param>
         public static MatrixHP Invalid(int rows, int columns) {
             return Fill(rows, columns, value: qdouble.NaN);
         }
 
-        /// <summary>不正な行列</summary>
-        /// <param name="size">行列サイズ</param>
+        /// <summary>Creates a matrix filled with NaN.</summary>
+        /// <param name="size">The size of the square matrix.</param>
         public static MatrixHP Invalid(int size) {
             return Fill(size, value: qdouble.NaN);
         }
 
-        /// <summary>正方行列か判定</summary>
+        /// <summary>Determines whether the matrix is square.</summary>
         public static bool IsSquare(MatrixHP matrix) {
             return matrix.Rows == matrix.Columns;
         }
 
-        /// <summary>対角行列か判定</summary>
+        /// <summary>Determines whether the matrix is diagonal.</summary>
         public static bool IsDiagonal(MatrixHP matrix) {
             if (!IsSquare(matrix)) {
                 return false;
@@ -376,7 +401,7 @@ namespace Algebra {
             return true;
         }
 
-        /// <summary>ゼロ行列か判定</summary>
+        /// <summary>Determines whether the matrix is zero.</summary>
         public static bool IsZero(MatrixHP matrix) {
             for (int i = 0; i < matrix.Rows; i++) {
                 for (int j = 0; j < matrix.Columns; j++) {
@@ -389,7 +414,7 @@ namespace Algebra {
             return true;
         }
 
-        /// <summary>単位行列か判定</summary>
+        /// <summary>Determines whether the matrix is an identity matrix.</summary>
         public static bool IsIdentity(MatrixHP matrix) {
             if (!IsSquare(matrix)) {
                 return false;
@@ -413,7 +438,7 @@ namespace Algebra {
             return true;
         }
 
-        /// <summary>対称行列か判定</summary>
+        /// <summary>Determines whether the matrix is symmetric.</summary>
         public static bool IsSymmetric(MatrixHP matrix) {
             if (!IsSquare(matrix)) {
                 return false;
@@ -430,7 +455,7 @@ namespace Algebra {
             return true;
         }
 
-        /// <summary>有限行列か判定</summary>
+        /// <summary>Determines whether all matrix elements are finite.</summary>
         public static bool IsFinite(MatrixHP matrix) {
             for (int i = 0; i < matrix.Rows; i++) {
                 for (int j = 0; j < matrix.Columns; j++) {
@@ -443,7 +468,7 @@ namespace Algebra {
             return true;
         }
 
-        /// <summary>無限要素を含む行列か判定</summary>
+        /// <summary>Determines whether the matrix contains an infinite element.</summary>
         public static bool IsInfinity(MatrixHP matrix) {
             if (!IsValid(matrix)) {
                 return false;
@@ -460,7 +485,7 @@ namespace Algebra {
             return false;
         }
 
-        /// <summary>有効な行列か判定</summary>
+        /// <summary>Determines whether the matrix is nonempty and contains no NaN elements.</summary>
         public static bool IsValid(MatrixHP matrix) {
             if (matrix.Rows < 1 || matrix.Columns < 1) {
                 return false;
@@ -477,27 +502,27 @@ namespace Algebra {
             return true;
         }
 
-        /// <summary>正則行列か判定</summary>
+        /// <summary>Determines whether the matrix is invertible.</summary>
         public static bool IsRegular(MatrixHP matrix) {
             return IsFinite(Invert(matrix));
         }
 
-        /// <summary>等しいか判定</summary>
+        /// <summary>Determines whether the specified object is equal to this instance.</summary>
         public override bool Equals(object obj) {
             return (obj is not null) && obj is MatrixHP matrix && matrix == this;
         }
 
-        /// <summary>ハッシュ値</summary>
+        /// <summary>Returns a hash code.</summary>
         public override int GetHashCode() {
             return e[0, 0].GetHashCode();
         }
 
-        /// <summary>クローン</summary>
+        /// <summary>Creates a clone.</summary>
         public object Clone() {
             return new MatrixHP(e);
         }
 
-        /// <summary>ディープコピー</summary>
+        /// <summary>Creates a deep copy.</summary>
         public MatrixHP Copy() {
             return new MatrixHP(e);
         }

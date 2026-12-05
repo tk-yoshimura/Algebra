@@ -2,34 +2,34 @@
 using System;
 
 namespace Algebra {
-    /// <summary>行列クラス</summary>
+    /// <summary>Represents a matrix.</summary>
     public partial class MatrixHP {
-        /// <summary>写像キャスト</summary>
+        /// <summary>Converts the result of applying the supplied function to this type.</summary>
         public static implicit operator MatrixHP((Func<qdouble, qdouble> func, MatrixHP arg) sel) {
             return Func(sel.func, sel.arg);
         }
 
-        /// <summary>写像キャスト</summary>
+        /// <summary>Converts the result of applying the supplied function to this type.</summary>
         public static implicit operator MatrixHP((Func<qdouble, qdouble, qdouble> func, (MatrixHP matrix1, MatrixHP matrix2) args) sel) {
             return Func(sel.func, sel.args.matrix1, sel.args.matrix2);
         }
 
-        /// <summary>写像キャスト</summary>
+        /// <summary>Converts the result of applying the supplied function to this type.</summary>
         public static implicit operator MatrixHP((Func<qdouble, qdouble, qdouble, qdouble> func, (MatrixHP matrix1, MatrixHP matrix2, MatrixHP matrix3) args) sel) {
             return Func(sel.func, sel.args.matrix1, sel.args.matrix2, sel.args.matrix3);
         }
 
-        /// <summary>写像キャスト</summary>
+        /// <summary>Converts the result of applying the supplied function to this type.</summary>
         public static implicit operator MatrixHP((Func<qdouble, qdouble, qdouble, qdouble, qdouble> func, (MatrixHP matrix1, MatrixHP matrix2, MatrixHP matrix3, MatrixHP matrix4) args) sel) {
             return Func(sel.func, sel.args.matrix1, sel.args.matrix2, sel.args.matrix3, sel.args.matrix4);
         }
 
-        /// <summary>写像キャスト</summary>
+        /// <summary>Converts the result of applying the supplied function to this type.</summary>
         public static implicit operator MatrixHP((Func<qdouble, qdouble, qdouble> func, VectorHP vector_row, VectorHP vector_column) sel) {
             return Map(sel.func, sel.vector_row, sel.vector_column);
         }
 
-        /// <summary>写像</summary>
+        /// <summary>Applies the supplied function element by element.</summary>
         public static MatrixHP Func(Func<qdouble, qdouble> f, MatrixHP matrix) {
             qdouble[,] x = matrix.e, v = new qdouble[matrix.Rows, matrix.Columns];
 
@@ -42,7 +42,7 @@ namespace Algebra {
             return new MatrixHP(v, cloning: false);
         }
 
-        /// <summary>写像</summary>
+        /// <summary>Applies the supplied function element by element.</summary>
         public static MatrixHP Func(Func<qdouble, qdouble, qdouble> f, MatrixHP matrix1, MatrixHP matrix2) {
             if (matrix1.Shape != matrix2.Shape) {
                 throw new ArgumentException("mismatch size", $"{nameof(matrix1)},{nameof(matrix2)}");
@@ -59,7 +59,7 @@ namespace Algebra {
             return new MatrixHP(v, cloning: false);
         }
 
-        /// <summary>写像</summary>
+        /// <summary>Applies the supplied function element by element.</summary>
         public static MatrixHP Func(Func<qdouble, qdouble, qdouble, qdouble> f, MatrixHP matrix1, MatrixHP matrix2, MatrixHP matrix3) {
             if (matrix1.Shape != matrix2.Shape || matrix1.Shape != matrix3.Shape) {
                 throw new ArgumentException("mismatch size", $"{nameof(matrix1)},{nameof(matrix2)},{nameof(matrix3)}");
@@ -76,7 +76,7 @@ namespace Algebra {
             return new MatrixHP(v, cloning: false);
         }
 
-        /// <summary>写像</summary>
+        /// <summary>Applies the supplied function element by element.</summary>
         public static MatrixHP Func(Func<qdouble, qdouble, qdouble, qdouble, qdouble> f, MatrixHP matrix1, MatrixHP matrix2, MatrixHP matrix3, MatrixHP matrix4) {
             if (matrix1.Shape != matrix2.Shape || matrix1.Shape != matrix3.Shape || matrix1.Shape != matrix4.Shape) {
                 throw new ArgumentException("mismatch size", $"{nameof(matrix1)},{nameof(matrix2)},{nameof(matrix3)},{nameof(matrix4)}");
@@ -93,7 +93,7 @@ namespace Algebra {
             return new MatrixHP(v, cloning: false);
         }
 
-        /// <summary>写像</summary>
+        /// <summary>Applies the supplied function element by element.</summary>
         public static MatrixHP Map(Func<qdouble, qdouble, qdouble> f, VectorHP vector_row, VectorHP vector_column) {
             qdouble[] row = vector_row.v, col = vector_column.v;
             qdouble[,] v = new qdouble[row.Length, col.Length];

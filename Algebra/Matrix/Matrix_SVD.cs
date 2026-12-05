@@ -4,9 +4,9 @@ using System.Diagnostics;
 using System.Linq;
 
 namespace Algebra {
-    /// <summary>行列クラス</summary>
+    /// <summary>Represents a matrix.</summary>
     public partial class Matrix {
-        /// <summary>特異値分解</summary>
+        /// <summary>Computes the singular value decomposition.</summary>
         public static (Matrix u, Vector s, Matrix v) SVD(Matrix m) {
             const double eps = 1e-28d;
 

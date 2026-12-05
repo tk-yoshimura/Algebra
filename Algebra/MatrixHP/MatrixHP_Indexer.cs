@@ -4,27 +4,27 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace Algebra {
-    /// <summary>行列クラス</summary>
+    /// <summary>Represents a matrix.</summary>
     public partial class MatrixHP {
-        /// <summary>インデクサ</summary>
-        /// <param name="row_index">行</param>
-        /// <param name="column_index">列</param>
+        /// <summary>Accesses an element by index.</summary>
+        /// <param name="row_index">The row index.</param>
+        /// <param name="column_index">The column index.</param>
         public qdouble this[int row_index, int column_index] {
             get => e[row_index, column_index];
-            set => e[row_index, column_index] = value;
+            set => e[row_index, column_index] = value ?? qdouble.Zero;
         }
 
-        /// <summary>インデクサ</summary>
-        /// <param name="row_index">行</param>
-        /// <param name="column_index">列</param>
+        /// <summary>Accesses an element by index.</summary>
+        /// <param name="row_index">The row index.</param>
+        /// <param name="column_index">The column index.</param>
         public qdouble this[Index row_index, Index column_index] {
             get => e[row_index.GetOffset(Rows), column_index.GetOffset(Columns)];
-            set => e[row_index.GetOffset(Rows), column_index.GetOffset(Columns)] = value;
+            set => this[row_index.GetOffset(Rows), column_index.GetOffset(Columns)] = value;
         }
 
-        /// <summary>領域インデクサ</summary>
-        /// <param name="row_range">行</param>
-        /// <param name="column_range">列</param>
+        /// <summary>Accesses a slice by range.</summary>
+        /// <param name="row_range">The range of rows.</param>
+        /// <param name="column_range">The range of columns.</param>
         public MatrixHP this[Range row_range, Range column_range] {
             get {
                 (int ri, int rn) = row_range.GetOffsetAndLength(Rows);
@@ -56,9 +56,9 @@ namespace Algebra {
             }
         }
 
-        /// <summary>領域インデクサ</summary>
-        /// <param name="row_range">行</param>
-        /// <param name="column_index">列</param>
+        /// <summary>Accesses a slice by range.</summary>
+        /// <param name="row_range">The range of rows.</param>
+        /// <param name="column_index">The column index.</param>
         public VectorHP this[Range row_range, Index column_index] {
             get {
                 int c = column_index.GetOffset(Columns);
@@ -86,9 +86,9 @@ namespace Algebra {
             }
         }
 
-        /// <summary>領域インデクサ</summary>
-        /// <param name="row_index">行</param>
-        /// <param name="column_range">列</param>
+        /// <summary>Accesses a slice by range.</summary>
+        /// <param name="row_index">The row index.</param>
+        /// <param name="column_range">The range of columns.</param>
         public VectorHP this[Index row_index, Range column_range] {
             get {
                 int r = row_index.GetOffset(Rows);
@@ -116,7 +116,7 @@ namespace Algebra {
             }
         }
 
-        /// <summary>配列インデクサ</summary>
+        /// <summary>Accesses elements using a collection of indices.</summary>
         public MatrixHP this[int[] row_indexes, int[] column_indexes] {
             get {
                 qdouble[,] m = new qdouble[row_indexes.Length, column_indexes.Length];
@@ -142,13 +142,13 @@ namespace Algebra {
             }
         }
 
-        /// <summary>配列インデクサ</summary>
+        /// <summary>Accesses elements using a collection of indices.</summary>
         public MatrixHP this[IEnumerable<int> row_indexes, IEnumerable<int> column_indexes] {
             get => this[[.. row_indexes], [.. column_indexes]];
             set => this[[.. row_indexes], [.. column_indexes]] = value;
         }
 
-        /// <summary>配列インデクサ</summary>
+        /// <summary>Accesses elements using a collection of indices.</summary>
         public MatrixHP this[int[] row_indexes, Range column_range] {
             get {
                 (int ci, int cn) = column_range.GetOffsetAndLength(Columns);
@@ -178,13 +178,13 @@ namespace Algebra {
             }
         }
 
-        /// <summary>配列インデクサ</summary>
+        /// <summary>Accesses elements using a collection of indices.</summary>
         public MatrixHP this[IEnumerable<int> row_indexes, Range column_range] {
             get => this[[.. row_indexes], column_range];
             set => this[[.. row_indexes], column_range] = value;
         }
 
-        /// <summary>配列インデクサ</summary>
+        /// <summary>Accesses elements using a collection of indices.</summary>
         public MatrixHP this[Range row_range, int[] column_indexes] {
             get {
                 (int ri, int rn) = row_range.GetOffsetAndLength(Rows);
@@ -214,7 +214,7 @@ namespace Algebra {
             }
         }
 
-        /// <summary>配列インデクサ</summary>
+        /// <summary>Accesses elements using a collection of indices.</summary>
         public MatrixHP this[Range row_range, IEnumerable<int> column_indexes] {
             get => this[row_range, [.. column_indexes]];
             set => this[row_range, [.. column_indexes]] = value;

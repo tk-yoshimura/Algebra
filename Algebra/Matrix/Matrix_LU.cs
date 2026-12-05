@@ -3,7 +3,7 @@ using System;
 using System.Linq;
 
 namespace Algebra {
-    /// <summary>行列クラス</summary>
+    /// <summary>Represents a matrix.</summary>
     public partial class Matrix {
         private static (int[] pivot, int pivot_det, Matrix l, Matrix u) LUKernel(Matrix m) {
             if (!IsSquare(m)) {
@@ -27,7 +27,7 @@ namespace Algebra {
 
             Matrix l = Zero(n), u = Zero(n);
 
-            //LU分解
+            // Compute the LU decomposition.
             for (int i = 0; i < n; i++) {
                 ddouble pivot = ddouble.Abs(m.e[i, i]);
                 int r = i;
@@ -39,7 +39,7 @@ namespace Algebra {
                     }
                 }
 
-                //ピボットが閾値以下ならばMは正則行列でない
+                // Treat M as singular if the pivot is at or below the threshold.
                 if (ddouble.ILogB(pivot) <= -100) {
                     return (ps, 0, Invalid(n), Zero(n));
                 }
@@ -64,7 +64,7 @@ namespace Algebra {
                 }
             }
 
-            //三角行列格納
+            // Store the triangular factors.
             for (int i = 0; i < n; i++) {
                 l.e[i, i] = 1d;
 
@@ -82,7 +82,7 @@ namespace Algebra {
             return (ps, pivot_det, l, u);
         }
 
-        /// <summary>LU分解</summary>
+        /// <summary>Computes the LU decomposition.</summary>
         public static (Matrix p, Matrix l, Matrix u) LU(Matrix m) {
             (int[] ps, int pivot_det, Matrix l, Matrix u) = LUKernel(m);
 
@@ -94,7 +94,7 @@ namespace Algebra {
 
             Matrix p = Zero(n, n);
 
-            // ピボット行列
+            // Build the permutation matrix.
             for (int i = 0; i < n; i++) {
                 p[i, ps[i]] = 1d;
             }

@@ -7,7 +7,7 @@ using System.Linq;
 using System.Numerics;
 
 namespace Algebra {
-    ///<summary>ベクトルクラス</summary>
+    /// <summary>Represents a vector.</summary>
     [DebuggerDisplay("{ToString(),nq}")]
     public partial class VectorHP :
         ICloneable, IFormattable,
@@ -21,77 +21,79 @@ namespace Algebra {
 
         internal readonly qdouble[] v;
         internal VectorHP(qdouble[] v, bool cloning) {
+            ArgumentNullException.ThrowIfNull(v);
             this.v = cloning ? (qdouble[])v.Clone() : v;
+
+            for (int i = 0; i < this.v.Length; i++) {
+                this.v[i] ??= qdouble.Zero;
+            }
         }
 
-        /// <summary>コンストラクタ</summary>
+        /// <summary>Initializes a new instance.</summary>
         protected VectorHP(int size) {
             this.v = new qdouble[size];
+            Array.Fill(this.v, qdouble.Zero);
         }
 
-        /// <summary>コンストラクタ</summary>
+        /// <summary>Initializes a new instance.</summary>
         public VectorHP(params qdouble[] v) : this(v, cloning: true) { }
 
-        /// <summary>コンストラクタ</summary>
+        /// <summary>Initializes a new instance.</summary>
         public VectorHP(params double[] v) : this(v.Length) {
             for (int i = 0; i < v.Length; i++) {
                 this.v[i] = v[i];
             }
         }
 
-        /// <summary>コンストラクタ</summary>
-        public VectorHP(IEnumerable<qdouble> v) {
-            this.v = [.. v];
-        }
+        /// <summary>Initializes a new instance.</summary>
+        public VectorHP(IEnumerable<qdouble> v) : this(v.ToArray(), cloning: false) { }
 
-        /// <summary>コンストラクタ</summary>
-        public VectorHP(IReadOnlyCollection<qdouble> v) {
-            this.v = [.. v];
-        }
+        /// <summary>Initializes a new instance.</summary>
+        public VectorHP(IReadOnlyCollection<qdouble> v) : this(v.ToArray(), cloning: false) { }
 
-        /// <summary>コンストラクタ</summary>
+        /// <summary>Initializes a new instance.</summary>
         public VectorHP(IEnumerable<double> v) : this(v.ToArray()) { }
 
-        /// <summary>コンストラクタ</summary>
+        /// <summary>Initializes a new instance.</summary>
         public VectorHP(IReadOnlyCollection<double> v) : this(v.ToArray()) { }
 
-        /// <summary>X成分</summary>
+        /// <summary>The X component.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public qdouble X {
             get => v[0];
-            set => v[0] = value;
+            set => this[0] = value;
         }
 
-        /// <summary>Y成分</summary>
+        /// <summary>The Y component.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public qdouble Y {
             get => v[1];
-            set => v[1] = value;
+            set => this[1] = value;
         }
 
-        /// <summary>Z成分</summary>
+        /// <summary>The Z component.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public qdouble Z {
             get => v[2];
-            set => v[2] = value;
+            set => this[2] = value;
         }
 
-        /// <summary>W成分</summary>
+        /// <summary>The W component.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public qdouble W {
             get => v[3];
-            set => v[3] = value;
+            set => this[3] = value;
         }
 
-        /// <summary>次元数</summary>
+        /// <summary>The dimension of the vector.</summary>
         public int Dim => v.Length;
 
-        /// <summary>キャスト</summary>
+        /// <summary>Converts between an array and this type.</summary>
         public static implicit operator qdouble[](VectorHP vector) {
             return (qdouble[])vector.v.Clone();
         }
 
-        /// <summary>キャスト</summary>
+        /// <summary>Converts between an array and this type.</summary>
         public static explicit operator double[](VectorHP vector) {
             qdouble[] v = vector.v;
             double[] ret = new double[v.Length];
@@ -103,17 +105,28 @@ namespace Algebra {
             return ret;
         }
 
-        /// <summary>キャスト</summary>
+        /// <summary>Converts between an array and this type.</summary>
         public static implicit operator VectorHP(qdouble[] arr) {
             return new VectorHP(arr);
         }
 
-        /// <summary>キャスト</summary>
+        /// <summary>Converts between an array and this type.</summary>
         public static implicit operator VectorHP(double[] arr) {
             return new VectorHP(arr);
         }
 
-        /// <summary>行ベクトル</summary>
+        /// <summary>Creates a high-precision copy of a double-double vector.</summary>
+        public static implicit operator VectorHP(Vector vector) {
+            ArgumentNullException.ThrowIfNull(vector);
+
+            qdouble[] elements = new qdouble[vector.Dim];
+            for (int i = 0; i < elements.Length; i++) {
+                elements[i] = vector.v[i];
+            }
+            return new VectorHP(elements, cloning: false);
+        }
+
+        /// <summary>The row vector.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public MatrixHP Horizontal {
             get {
@@ -127,7 +140,7 @@ namespace Algebra {
             }
         }
 
-        /// <summary>列ベクトル</summary>
+        /// <summary>The column vector.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public MatrixHP Vertical {
             get {
@@ -141,28 +154,37 @@ namespace Algebra {
             }
         }
 
-        /// <summary>正規化</summary>
+        /// <summary>The vector scaled to unit length.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        public VectorHP Normal => this / Norm;
+        public VectorHP Normal {
+            get {
+                if (!IsFinite(this) || IsZero(this)) {
+                    return this / Norm;
+                }
 
-        /// <summary>ベクトル間距離</summary>
+                VectorHP scaled = ScaleB(this, -MaxExponent);
+                return scaled / qdouble.Sqrt(scaled.SquareNorm);
+            }
+        }
+
+        /// <summary>Computes the distance between two vectors.</summary>
         public static qdouble Distance(VectorHP vector1, VectorHP vector2) {
             return (vector1 - vector2).Norm;
         }
 
-        /// <summary>ベクトル間距離2乗</summary>
+        /// <summary>Computes the squared distance between two vectors.</summary>
         public static qdouble SquareDistance(VectorHP vector1, VectorHP vector2) {
             return (vector1 - vector2).SquareNorm;
         }
 
-        /// <summary>ノルム</summary>
+        /// <summary>The norm.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public qdouble Norm =>
             IsFinite(this)
             ? (IsZero(this) ? 0d : qdouble.Ldexp(qdouble.Sqrt(ScaleB(this, -MaxExponent).SquareNorm), MaxExponent))
             : !IsValid(this) ? qdouble.NaN : qdouble.PositiveInfinity;
 
-        /// <summary>ノルム2乗</summary>
+        /// <summary>The squared norm.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public qdouble SquareNorm {
             get {
@@ -176,23 +198,47 @@ namespace Algebra {
             }
         }
 
-        /// <summary>合計</summary>
+        /// <summary>The sum of the elements.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        public qdouble Sum => v.Sum();
+        public qdouble Sum {
+            get {
+                qdouble sum = qdouble.Zero;
+                foreach (qdouble value in v) {
+                    sum += value;
+                }
+                return sum;
+            }
+        }
 
-        /// <summary>平均</summary>
+        /// <summary>The arithmetic mean of the elements.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        public qdouble Mean => v.Average();
+        public qdouble Mean => Sum / Dim;
 
-        /// <summary>最小</summary>
+        /// <summary>The minimum element.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        public qdouble Min => v.Min();
+        public qdouble Min {
+            get {
+                qdouble min = qdouble.NaN;
+                foreach (qdouble value in v) {
+                    min = min <= value ? min : value;
+                }
+                return min;
+            }
+        }
 
-        /// <summary>最大</summary>
+        /// <summary>The maximum element.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        public qdouble Max => v.Max();
+        public qdouble Max {
+            get {
+                qdouble max = qdouble.NaN;
+                foreach (qdouble value in v) {
+                    max = max >= value ? max : value;
+                }
+                return max;
+            }
+        }
 
-        /// <summary>最大指数</summary>
+        /// <summary>The largest base-two exponent among finite elements.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public int MaxExponent {
             get {
@@ -208,7 +254,7 @@ namespace Algebra {
             }
         }
 
-        /// <summary>2べき乗スケーリング</summary>
+        /// <summary>Scales each element by a power of two.</summary>
         public static VectorHP ScaleB(VectorHP vector, int n) {
             VectorHP ret = vector.Copy();
 
@@ -219,12 +265,12 @@ namespace Algebra {
             return ret;
         }
 
-        /// <summary>ゼロベクトル</summary>
+        /// <summary>Creates a zero vector.</summary>
         public static VectorHP Zero(int size) {
             return new VectorHP(size);
         }
 
-        /// <summary>定数ベクトル</summary>
+        /// <summary>Creates a vector filled with the specified value.</summary>
         public static VectorHP Fill(int size, qdouble value) {
             qdouble[] v = new qdouble[size];
 
@@ -235,7 +281,7 @@ namespace Algebra {
             return new VectorHP(v, cloning: false);
         }
 
-        /// <summary>連番ベクトル</summary>
+        /// <summary>Creates a vector of consecutive integers.</summary>
         public static VectorHP Arange(int size) {
             qdouble[] v = new qdouble[size];
 
@@ -246,7 +292,7 @@ namespace Algebra {
             return new VectorHP(v, cloning: false);
         }
 
-        /// <summary>連番ベクトル</summary>
+        /// <summary>Creates a vector of consecutive integers.</summary>
         public static VectorHP Arange(int start, int stop) {
             if (unchecked(stop - start) < 0) {
                 throw new ArgumentException("invalid index", $"{nameof(start)}, {nameof(stop)}");
@@ -263,12 +309,12 @@ namespace Algebra {
             return new VectorHP(v, cloning: false);
         }
 
-        /// <summary>不正なベクトル</summary>
+        /// <summary>Creates a vector filled with NaN.</summary>
         public static VectorHP Invalid(int size) {
             return Fill(size, value: qdouble.NaN);
         }
 
-        /// <summary>ゼロベクトルか判定</summary>
+        /// <summary>Determines whether the vector is zero.</summary>
         public static bool IsZero(VectorHP vector) {
             for (int i = 0; i < vector.Dim; i++) {
                 if (vector.v[i] != 0d) {
@@ -279,7 +325,7 @@ namespace Algebra {
             return true;
         }
 
-        /// <summary>有限ベクトルか判定</summary>
+        /// <summary>Determines whether all vector elements are finite.</summary>
         public static bool IsFinite(VectorHP vector) {
             for (int i = 0; i < vector.Dim; i++) {
                 if (!qdouble.IsFinite(vector.v[i])) {
@@ -290,7 +336,7 @@ namespace Algebra {
             return true;
         }
 
-        /// <summary>無限要素を含むベクトルか判定</summary>
+        /// <summary>Determines whether the vector contains an infinite element.</summary>
         public static bool IsInfinity(VectorHP vector) {
             if (!IsValid(vector)) {
                 return false;
@@ -305,7 +351,7 @@ namespace Algebra {
             return false;
         }
 
-        /// <summary>有効なベクトルか判定</summary>
+        /// <summary>Determines whether the vector is nonempty and contains no NaN elements.</summary>
         public static bool IsValid(VectorHP vector) {
             if (vector.Dim < 1) {
                 return false;
@@ -320,22 +366,22 @@ namespace Algebra {
             return true;
         }
 
-        /// <summary>等しいか判定</summary>
+        /// <summary>Determines whether the specified object is equal to this instance.</summary>
         public override bool Equals(object obj) {
             return (obj is not null) && obj is VectorHP vector && vector == this;
         }
 
-        /// <summary>ハッシュ値</summary>
+        /// <summary>Returns a hash code.</summary>
         public override int GetHashCode() {
             return Dim > 0 ? v[0].GetHashCode() : 0;
         }
 
-        /// <summary>クローン</summary>
+        /// <summary>Creates a clone.</summary>
         public object Clone() {
             return new VectorHP(v);
         }
 
-        /// <summary>コピー</summary>
+        /// <summary>Creates a copy.</summary>
         public VectorHP Copy() {
             return new VectorHP(v);
         }

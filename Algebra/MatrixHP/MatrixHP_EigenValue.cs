@@ -4,10 +4,10 @@ using System.Diagnostics;
 using System.Linq;
 
 namespace Algebra {
-    /// <summary>行列クラス</summary>
+    /// <summary>Represents a matrix.</summary>
     public partial class MatrixHP {
-        /// <summary>固有値計算</summary>
-        /// <param name="precision_level">精度(収束ループを回す回数)</param>
+        /// <summary>Computes the eigenvalues.</summary>
+        /// <param name="precision_level">The iteration limit for convergence.</param>
         public static qdouble[] EigenValues(MatrixHP m, int precision_level = -1) {
             if (!IsSquare(m) || m.Size < 1) {
                 throw new ArgumentException("not square Matrix", nameof(m));
@@ -16,279 +16,154 @@ namespace Algebra {
             if (m.Size <= 1) {
                 return [m[0, 0]];
             }
+            if (IsDiagonal(m)) {
+                return SortEigenByNorm(m.Diagonals);
+            }
             if (m.Size == 2) {
                 return SortEigenByNorm(EigenValues2x2(m));
             }
-
-            precision_level = precision_level >= 0 ? precision_level : 8 * m.Size;
-
-            int n = m.Size, notconverged = n;
-            int exponent = m.MaxExponent;
-            (MatrixHP u, _, _) = PermutateDiagonal(ScaleB(m, -exponent));
-
-            VectorHP eigen_values = VectorHP.Fill(n, 1);
-            VectorHP eigen_values_prev = eigen_values.Copy();
-
-            VectorHP eigen_diffnorms = VectorHP.Fill(n, qdouble.PositiveInfinity);
-            VectorHP eigen_diffnorms_prev = eigen_diffnorms.Copy();
-
-            MatrixHP d = u;
-
-            for (int iter_qr = 0; iter_qr <= precision_level; iter_qr++) {
-                if (d.Size > 2) {
-                    qdouble mu = EigenValues2x2(d[^2.., ^2..])[1];
-
-                    if (qdouble.IsFinite(mu)) {
-                        (MatrixHP q, MatrixHP r) = QR(DiagonalAdd(d, -mu));
-                        d = DiagonalAdd(r * q, mu);
-                    }
-                    else {
-                        (MatrixHP q, MatrixHP r) = QR(d);
-                        d = r * q;
-                    }
-
-                    eigen_values[..d.Size] = d.Diagonals[..d.Size];
-                }
-                else {
-                    eigen_values[..2] = EigenValues2x2(d);
-                }
-
-                for (int i = notconverged - 1; i >= 0; i--) {
-                    qdouble eigen_diffnorm = qdouble.Abs(eigen_values[i] - eigen_values_prev[i]);
-                    eigen_diffnorms[i] = eigen_diffnorm;
-                }
-
-                for (int i = notconverged - 1; i >= 0; i--) {
-                    if (i >= 2 && iter_qr < precision_level) {
-                        if (qdouble.ILogB(eigen_diffnorms[i]) > -196 || eigen_diffnorms_prev[i] > eigen_diffnorms[i]) {
-                            break;
-                        }
-                    }
-
-                    notconverged--;
-                }
-
-                if (notconverged <= 0) {
-                    break;
-                }
-
-                if (d.Size > 2) {
-                    VectorHP lower = d[^1, ..^1];
-                    qdouble eigen = d[^1, ^1];
-
-                    if (lower.MaxExponent < qdouble.ILogB(eigen) - 212L) {
-                        d = d[..^1, ..^1];
-                    }
-                }
-
-                eigen_values_prev[..notconverged] = eigen_values[..notconverged];
-                eigen_diffnorms_prev[..notconverged] = eigen_diffnorms[..notconverged];
+            if (!IsFinite(m)) {
+                return VectorHP.Invalid(m.Size);
             }
 
-            eigen_values = VectorHP.ScaleB(eigen_values, exponent);
-
-            return SortEigenByNorm(eigen_values);
+            precision_level = precision_level >= 0 ? precision_level : 8 * m.Size;
+            int exponent = m.MaxExponent;
+            (MatrixHP u, _, _) = PermutateDiagonal(ScaleB(m, -exponent));
+            return SortEigenByNorm(VectorHP.ScaleB(EigenValuesByQR(u, precision_level), exponent));
         }
 
-        /// <summary>固有値・固有ベクトル</summary>
-        /// <param name="eigen_values">固有値</param>
-        /// <param name="eigen_vectors">固有ベクトル</param>
-        /// <param name="precision_level">精度(収束ループを回す回数)</param>
+        /// <summary>Computes the eigenvalues and eigenvectors.</summary>
+        /// <param name="m">The square matrix.</param>
+        /// <param name="precision_level">The iteration limit for convergence.</param>
         public static (qdouble[] eigen_values, VectorHP[] eigen_vectors) EigenValueVectorHPs(MatrixHP m, int precision_level = -1) {
             if (!IsSquare(m) || m.Size < 1) {
                 throw new ArgumentException("not square MatrixHP", nameof(m));
             }
 
-            if (IsZero(m)) {
-                return (VectorHP.Zero(m.Size), Identity(m.Size).Horizontals);
-            }
-            if (m.Size <= 1) {
-                return ([m[0, 0]], [new VectorHP(1)]);
+            if (m.Size <= 1 || IsDiagonal(m)) {
+                return SortEigenByNorm((m.Diagonals, Identity(m.Size).Horizontals));
             }
             if (m.Size == 2) {
-                return SortEigenByNorm(EigenValueVectorHPs2x2(m));
+                return SortEigenByNorm(EigenPairs2x2(m, compute_vectors: true));
+            }
+            if (!IsFinite(m)) {
+                return (VectorHP.Invalid(m.Size), [.. Enumerable.Range(0, m.Size).Select(_ => VectorHP.Invalid(m.Size))]);
             }
 
             precision_level = precision_level >= 0 ? precision_level : 8 * m.Size;
-
-            int n = m.Size, notconverged = n;
-            int exponent = m.MaxExponent;
+            int n = m.Size, exponent = m.MaxExponent;
             (MatrixHP u, _, int[] perm_indexes) = PermutateDiagonal(ScaleB(m, -exponent));
+            qdouble[] eigen_values = EigenValuesByQR(u, precision_level);
+            VectorHP[] eigen_vectors = new VectorHP[n];
 
-            VectorHP eigen_values = VectorHP.Fill(n, 1);
-            VectorHP eigen_values_prev = eigen_values.Copy();
-
-            VectorHP eigen_diffnorms = VectorHP.Fill(n, qdouble.PositiveInfinity);
-            VectorHP eigen_diffnorms_prev = eigen_diffnorms.Copy();
-
-            VectorHP[] eigen_vectors = Identity(n).Horizontals;
-
-            MatrixHP d = u;
-
-            for (int iter_qr = 0; iter_qr <= precision_level; iter_qr++) {
-                if (d.Size > 2) {
-                    qdouble mu = EigenValues2x2(d[^2.., ^2..])[1];
-
-                    if (qdouble.IsFinite(mu)) {
-                        (MatrixHP q, MatrixHP r) = QR(DiagonalAdd(d, -mu));
-                        d = DiagonalAdd(r * q, mu);
+            for (int i = 0; i < n; i++) {
+                qdouble eigen_val = eigen_values[i];
+                qdouble nondiagonal_absmax = qdouble.Zero;
+                for (int k = 0; k < n; k++) {
+                    if (k != i) {
+                        nondiagonal_absmax = qdouble.Max(nondiagonal_absmax, qdouble.Abs(u[k, i]), qdouble.Abs(u[i, k]));
                     }
-                    else {
-                        (MatrixHP q, MatrixHP r) = QR(d);
-                        d = r * q;
-                    }
-
-                    eigen_values[..d.Size] = d.Diagonals[..d.Size];
-                }
-                else {
-                    eigen_values[..2] = EigenValues2x2(d);
                 }
 
-                for (int i = notconverged - 1; i >= 0; i--) {
-                    qdouble eigen_diffnorm = qdouble.Abs(eigen_values[i] - eigen_values_prev[i]);
-                    eigen_diffnorms[i] = eigen_diffnorm;
-                }
+                qdouble eps = qdouble.Ldexp(nondiagonal_absmax, -74);
+                MatrixHP g = DiagonalAdd(u, -eigen_val + eps).Inverse;
+                VectorHP x;
+                if (IsFinite(g)) {
+                    x = VectorHP.Fill(n, 0.125);
+                    x[i] = qdouble.One;
+                    x = x.Normal;
 
-                for (int i = notconverged - 1; i >= 0; i--) {
-                    if (i >= 2 && iter_qr < precision_level) {
-                        if (qdouble.ILogB(eigen_diffnorms[i]) > -196 || eigen_diffnorms_prev[i] > eigen_diffnorms[i]) {
+                    qdouble residual = (u * x - eigen_val * x).Norm;
+                    for (int iter = 0; iter < precision_level; iter++) {
+                        VectorHP next = (g * x).Normal;
+                        qdouble next_residual = (u * next - eigen_val * next).Norm;
+                        if (qdouble.ILogB(residual) < -196 && next_residual >= residual) {
                             break;
                         }
-                    }
-
-                    qdouble eigen_val = eigen_values[i];
-
-                    VectorHP v = u[.., i], h = u[i, ..];
-                    qdouble nondiagonal_absmax = 0d;
-                    for (int k = 0; k < v.Dim; k++) {
-                        if (k == i) {
-                            continue;
-                        }
-
-                        nondiagonal_absmax =
-                            qdouble.Max(nondiagonal_absmax, qdouble.Abs(v[k]), qdouble.Abs(h[k]));
-                    }
-
-                    qdouble eps = qdouble.Ldexp(nondiagonal_absmax, -74);
-
-                    MatrixHP g = DiagonalAdd(u, -eigen_val + eps).Inverse;
-
-                    VectorHP x;
-
-                    if (IsFinite(g)) {
-                        qdouble norm, norm_prev = qdouble.NaN;
-                        x = VectorHP.Fill(n, 0.125);
-                        x[i] = qdouble.One;
-
-                        for (int iter_vector = 0; iter_vector < precision_level; iter_vector++) {
-                            x = (g * x).Normal;
-
-                            norm = (u * x - eigen_val * x).Norm;
-
-                            if (qdouble.ILogB(norm) < -53 && norm >= norm_prev) {
-                                break;
-                            }
-
-                            norm_prev = norm;
-                        }
-                    }
-                    else {
-                        x = VectorHP.Zero(n);
-                        x[i] = 1d;
-                    }
-
-                    eigen_vectors[i] = x[perm_indexes];
-                    notconverged--;
-                }
-
-                if (notconverged <= 0) {
-                    break;
-                }
-
-                if (d.Size > 2) {
-                    VectorHP lower = d[^1, ..^1];
-                    qdouble eigen = d[^1, ^1];
-
-                    if (lower.MaxExponent < qdouble.ILogB(eigen) - 212L) {
-                        d = d[..^1, ..^1];
+                        x = next;
+                        residual = next_residual;
                     }
                 }
+                else {
+                    x = VectorHP.Zero(n);
+                    x[i] = qdouble.One;
+                }
 
-                eigen_values_prev[..notconverged] = eigen_values[..notconverged];
-                eigen_diffnorms_prev[..notconverged] = eigen_diffnorms[..notconverged];
+                eigen_vectors[i] = x[perm_indexes];
             }
 
-            eigen_values = VectorHP.ScaleB(eigen_values, exponent);
+            return SortEigenByNorm((VectorHP.ScaleB(eigen_values, exponent), eigen_vectors));
+        }
 
-            return SortEigenByNorm((eigen_values, eigen_vectors));
+        private static qdouble[] EigenValuesByQR(MatrixHP m, int precision_level) {
+            qdouble[] values = new qdouble[m.Size];
+            MatrixHP d = m;
+            int iterations = 0;
+
+            while (d.Size > 2) {
+                // A negligible last row below the diagonal decouples the last eigenvalue.
+                if (d[^1, ..^1].MaxExponent <= -204) {
+                    values[d.Size - 1] = d[^1, ^1];
+                    d = d[..^1, ..^1];
+                    continue;
+                }
+                if (iterations > precision_level) {
+                    d.Diagonals.CopyTo(values, 0);
+                    return values;
+                }
+
+                qdouble shift = EigenValues2x2(d[^2.., ^2..])[1];
+                if (qdouble.IsFinite(shift)) {
+                    (MatrixHP q, MatrixHP r) = QR(DiagonalAdd(d, -shift));
+                    d = DiagonalAdd(r * q, shift);
+                }
+                else {
+                    (MatrixHP q, MatrixHP r) = QR(d);
+                    d = r * q;
+                }
+                iterations++;
+            }
+
+            EigenValues2x2(d).CopyTo(values, 0);
+            return values;
         }
 
         private static qdouble[] EigenValues2x2(MatrixHP m) {
-            Debug.Assert(m.Size == 2);
-
-            qdouble m00 = m[0, 0], m11 = m[1, 1];
-            qdouble m01 = m[0, 1], m10 = m[1, 0];
-
-            qdouble b = m00 + m11, c = m00 - m11;
-
-            qdouble d = qdouble.Sqrt(c * c + 4d * m01 * m10);
-
-            qdouble val0 = (b + d) * 0.5d;
-            qdouble val1 = (b - d) * 0.5d;
-
-            if (qdouble.Abs(val0 - m11) >= qdouble.Abs(val1 - m11)) {
-                return [val0, val1];
-            }
-            else {
-                return [val1, val0];
-            }
+            return EigenPairs2x2(m, compute_vectors: false).eigen_values;
         }
 
-        private static (qdouble[] eigen_values, VectorHP[] eigen_vectors) EigenValueVectorHPs2x2(MatrixHP m) {
+        private static (qdouble[] eigen_values, VectorHP[] eigen_vectors) EigenPairs2x2(MatrixHP m, bool compute_vectors) {
             Debug.Assert(m.Size == 2);
 
-            qdouble m00 = m[0, 0], m11 = m[1, 1];
-            qdouble m01 = m[0, 1], m10 = m[1, 0];
-
-            long diagonal_scale = long.Max(qdouble.ILogB(m00), qdouble.ILogB(m11));
-            long nondiagonal_scale = long.Max(qdouble.ILogB(m01), qdouble.ILogB(m10));
-
-            if (diagonal_scale - nondiagonal_scale < 106L) {
-                qdouble b = m00 + m11, c = m00 - m11;
-
-                qdouble d = qdouble.Sqrt(c * c + 4d * m01 * m10);
-
-                qdouble val0 = (b + d) * 0.5d;
-                qdouble val1 = (b - d) * 0.5d;
-
-                VectorHP vec0, vec1;
-                if (qdouble.Abs(m10) > qdouble.Abs(m01)) {
-                    vec0 = new VectorHP((c + d) / (2d * m10), 1d).Normal;
-                    vec1 = new VectorHP((c - d) / (2d * m10), 1d).Normal;
-                }
-                else {
-                    vec0 = new VectorHP(1d, (-c + d) / (2d * m01)).Normal;
-                    vec1 = new VectorHP(1d, (-c - d) / (2d * m01)).Normal;
-                }
-
-                if (qdouble.Abs(val0 - m11) >= qdouble.Abs(val1 - m11)) {
-                    return (new qdouble[] { val0, val1 }, new VectorHP[] { vec0, vec1 });
-                }
-                else {
-                    return (new qdouble[] { val1, val0 }, new VectorHP[] { vec1, vec0 });
-                }
+            if (!IsFinite(m)) {
+                return ([qdouble.NaN, qdouble.NaN], compute_vectors ? [VectorHP.Invalid(2), VectorHP.Invalid(2)] : []);
             }
-            else {
-                if (m00 != m11) {
-                    VectorHP vec0 = (1, 0);
-                    VectorHP vec1 = new VectorHP(m01 / (m11 - m00), 1).Normal;
-
-                    return (new qdouble[] { m00, m11 }, new VectorHP[] { vec0, vec1 });
-                }
-                else {
-                    return (new qdouble[] { m00, m11 }, new VectorHP[] { (1, 0), (0, 1) });
-                }
+            if (IsDiagonal(m)) {
+                return (m.Diagonals, compute_vectors ? [(1, 0), (0, 1)] : []);
             }
+
+            int exponent = m.MaxExponent;
+            MatrixHP scaled = ScaleB(m, -exponent);
+            qdouble a = scaled[0, 0], d = scaled[1, 1];
+            qdouble b = scaled[0, 1], c = scaled[1, 0];
+            qdouble half_diff = qdouble.Ldexp(a - d, -1);
+            qdouble product = b * c;
+            qdouble root = qdouble.Sqrt(half_diff * half_diff + product);
+
+            // Form the larger offset first so the smaller one avoids cancellation.
+            qdouble offset = half_diff + qdouble.CopySign(root, half_diff);
+            qdouble correction = qdouble.IsZero(offset) ? qdouble.Zero : product / offset;
+            qdouble[] eigenvalues = [qdouble.Ldexp(a + correction, exponent), qdouble.Ldexp(d - correction, exponent)];
+            if (!compute_vectors) {
+                return (eigenvalues, []);
+            }
+
+            VectorHP VectorForOffsets(qdouble from_a, qdouble from_d) {
+                VectorHP upper = new(b, from_a), lower = new(from_d, c);
+                return (upper.MaxExponent >= lower.MaxExponent ? upper : lower).Normal;
+            }
+
+            return (eigenvalues, [VectorForOffsets(correction, offset), VectorForOffsets(-offset, -correction)]);
         }
 
         private static qdouble[] SortEigenByNorm(qdouble[] eigen_values) {

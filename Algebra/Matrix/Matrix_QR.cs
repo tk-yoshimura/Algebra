@@ -2,9 +2,9 @@
 using System;
 
 namespace Algebra {
-    /// <summary>行列クラス</summary>
+    /// <summary>Represents a matrix.</summary>
     public partial class Matrix {
-        /// <summary>QR分解</summary>
+        /// <summary>Computes the QR decomposition.</summary>
         public static (Matrix q, Matrix r) QR(Matrix m) {
             if (!IsSquare(m)) {
                 throw new ArgumentException("invalid size", nameof(m));

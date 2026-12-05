@@ -2,7 +2,7 @@
 using System;
 
 namespace Algebra {
-    ///<summary>ベクトルクラス</summary>
+    /// <summary>Represents a vector.</summary>
     public partial class Vector {
         public static implicit operator Vector((ddouble x, ddouble y) v) {
             return new Vector([v.x, v.y], cloning: false);

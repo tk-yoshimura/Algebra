@@ -7,7 +7,7 @@ using System.Linq;
 using System.Numerics;
 
 namespace Algebra {
-    ///<summary>ベクトルクラス</summary>
+    /// <summary>Represents a vector.</summary>
     [DebuggerDisplay("{ToString(),nq}")]
     public partial class Vector :
         ICloneable, IFormattable,
@@ -24,74 +24,74 @@ namespace Algebra {
             this.v = cloning ? (ddouble[])v.Clone() : v;
         }
 
-        /// <summary>コンストラクタ</summary>
+        /// <summary>Initializes a new instance.</summary>
         protected Vector(int size) {
             this.v = new ddouble[size];
         }
 
-        /// <summary>コンストラクタ</summary>
+        /// <summary>Initializes a new instance.</summary>
         public Vector(params ddouble[] v) : this(v, cloning: true) { }
 
-        /// <summary>コンストラクタ</summary>
+        /// <summary>Initializes a new instance.</summary>
         public Vector(params double[] v) : this(v.Length) {
             for (int i = 0; i < v.Length; i++) {
                 this.v[i] = v[i];
             }
         }
 
-        /// <summary>コンストラクタ</summary>
+        /// <summary>Initializes a new instance.</summary>
         public Vector(IEnumerable<ddouble> v) {
             this.v = [.. v];
         }
 
-        /// <summary>コンストラクタ</summary>
+        /// <summary>Initializes a new instance.</summary>
         public Vector(IReadOnlyCollection<ddouble> v) {
             this.v = [.. v];
         }
 
-        /// <summary>コンストラクタ</summary>
+        /// <summary>Initializes a new instance.</summary>
         public Vector(IEnumerable<double> v) : this(v.ToArray()) { }
 
-        /// <summary>コンストラクタ</summary>
+        /// <summary>Initializes a new instance.</summary>
         public Vector(IReadOnlyCollection<double> v) : this(v.ToArray()) { }
 
-        /// <summary>X成分</summary>
+        /// <summary>The X component.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public ddouble X {
             get => v[0];
             set => v[0] = value;
         }
 
-        /// <summary>Y成分</summary>
+        /// <summary>The Y component.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public ddouble Y {
             get => v[1];
             set => v[1] = value;
         }
 
-        /// <summary>Z成分</summary>
+        /// <summary>The Z component.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public ddouble Z {
             get => v[2];
             set => v[2] = value;
         }
 
-        /// <summary>W成分</summary>
+        /// <summary>The W component.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public ddouble W {
             get => v[3];
             set => v[3] = value;
         }
 
-        /// <summary>次元数</summary>
+        /// <summary>The dimension of the vector.</summary>
         public int Dim => v.Length;
 
-        /// <summary>キャスト</summary>
+        /// <summary>Converts between an array and this type.</summary>
         public static implicit operator ddouble[](Vector vector) {
             return (ddouble[])vector.v.Clone();
         }
 
-        /// <summary>キャスト</summary>
+        /// <summary>Converts between an array and this type.</summary>
         public static explicit operator double[](Vector vector) {
             ddouble[] v = vector.v;
             double[] ret = new double[v.Length];
@@ -103,17 +103,28 @@ namespace Algebra {
             return ret;
         }
 
-        /// <summary>キャスト</summary>
+        /// <summary>Converts between an array and this type.</summary>
         public static implicit operator Vector(ddouble[] arr) {
             return new Vector(arr);
         }
 
-        /// <summary>キャスト</summary>
+        /// <summary>Converts between an array and this type.</summary>
         public static implicit operator Vector(double[] arr) {
             return new Vector(arr);
         }
 
-        /// <summary>行ベクトル</summary>
+        /// <summary>Copies a high-precision vector with its elements rounded to double-double precision.</summary>
+        public static explicit operator Vector(VectorHP vector) {
+            ArgumentNullException.ThrowIfNull(vector);
+
+            ddouble[] elements = new ddouble[vector.Dim];
+            for (int i = 0; i < elements.Length; i++) {
+                elements[i] = (ddouble)vector.v[i];
+            }
+            return new Vector(elements, cloning: false);
+        }
+
+        /// <summary>The row vector.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public Matrix Horizontal {
             get {
@@ -127,7 +138,7 @@ namespace Algebra {
             }
         }
 
-        /// <summary>列ベクトル</summary>
+        /// <summary>The column vector.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public Matrix Vertical {
             get {
@@ -141,28 +152,28 @@ namespace Algebra {
             }
         }
 
-        /// <summary>正規化</summary>
+        /// <summary>The vector scaled to unit length.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public Vector Normal => this / Norm;
 
-        /// <summary>ベクトル間距離</summary>
+        /// <summary>Computes the distance between two vectors.</summary>
         public static ddouble Distance(Vector vector1, Vector vector2) {
             return (vector1 - vector2).Norm;
         }
 
-        /// <summary>ベクトル間距離2乗</summary>
+        /// <summary>Computes the squared distance between two vectors.</summary>
         public static ddouble SquareDistance(Vector vector1, Vector vector2) {
             return (vector1 - vector2).SquareNorm;
         }
 
-        /// <summary>ノルム</summary>
+        /// <summary>The norm.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public ddouble Norm =>
             IsFinite(this)
             ? (IsZero(this) ? 0d : ddouble.Ldexp(ddouble.Sqrt(ScaleB(this, -MaxExponent).SquareNorm), MaxExponent))
             : !IsValid(this) ? ddouble.NaN : ddouble.PositiveInfinity;
 
-        /// <summary>ノルム2乗</summary>
+        /// <summary>The squared norm.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public ddouble SquareNorm {
             get {
@@ -176,23 +187,23 @@ namespace Algebra {
             }
         }
 
-        /// <summary>合計</summary>
+        /// <summary>The sum of the elements.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public ddouble Sum => v.Sum();
 
-        /// <summary>平均</summary>
+        /// <summary>The arithmetic mean of the elements.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public ddouble Mean => v.Average();
 
-        /// <summary>最小</summary>
+        /// <summary>The minimum element.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public ddouble Min => v.Min();
 
-        /// <summary>最大</summary>
+        /// <summary>The maximum element.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public ddouble Max => v.Max();
 
-        /// <summary>最大指数</summary>
+        /// <summary>The largest base-two exponent among finite elements.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public int MaxExponent {
             get {
@@ -208,7 +219,7 @@ namespace Algebra {
             }
         }
 
-        /// <summary>2べき乗スケーリング</summary>
+        /// <summary>Scales each element by a power of two.</summary>
         public static Vector ScaleB(Vector vector, int n) {
             Vector ret = vector.Copy();
 
@@ -219,12 +230,12 @@ namespace Algebra {
             return ret;
         }
 
-        /// <summary>ゼロベクトル</summary>
+        /// <summary>Creates a zero vector.</summary>
         public static Vector Zero(int size) {
             return new Vector(size);
         }
 
-        /// <summary>定数ベクトル</summary>
+        /// <summary>Creates a vector filled with the specified value.</summary>
         public static Vector Fill(int size, ddouble value) {
             ddouble[] v = new ddouble[size];
 
@@ -235,7 +246,7 @@ namespace Algebra {
             return new Vector(v, cloning: false);
         }
 
-        /// <summary>連番ベクトル</summary>
+        /// <summary>Creates a vector of consecutive integers.</summary>
         public static Vector Arange(int size) {
             ddouble[] v = new ddouble[size];
 
@@ -246,7 +257,7 @@ namespace Algebra {
             return new Vector(v, cloning: false);
         }
 
-        /// <summary>連番ベクトル</summary>
+        /// <summary>Creates a vector of consecutive integers.</summary>
         public static Vector Arange(int start, int stop) {
             if (unchecked(stop - start) < 0) {
                 throw new ArgumentException("invalid index", $"{nameof(start)}, {nameof(stop)}");
@@ -263,12 +274,12 @@ namespace Algebra {
             return new Vector(v, cloning: false);
         }
 
-        /// <summary>不正なベクトル</summary>
+        /// <summary>Creates a vector filled with NaN.</summary>
         public static Vector Invalid(int size) {
             return Fill(size, value: ddouble.NaN);
         }
 
-        /// <summary>ゼロベクトルか判定</summary>
+        /// <summary>Determines whether the vector is zero.</summary>
         public static bool IsZero(Vector vector) {
             for (int i = 0; i < vector.Dim; i++) {
                 if (vector.v[i] != 0d) {
@@ -279,7 +290,7 @@ namespace Algebra {
             return true;
         }
 
-        /// <summary>有限ベクトルか判定</summary>
+        /// <summary>Determines whether all vector elements are finite.</summary>
         public static bool IsFinite(Vector vector) {
             for (int i = 0; i < vector.Dim; i++) {
                 if (!ddouble.IsFinite(vector.v[i])) {
@@ -290,7 +301,7 @@ namespace Algebra {
             return true;
         }
 
-        /// <summary>無限要素を含むベクトルか判定</summary>
+        /// <summary>Determines whether the vector contains an infinite element.</summary>
         public static bool IsInfinity(Vector vector) {
             if (!IsValid(vector)) {
                 return false;
@@ -305,7 +316,7 @@ namespace Algebra {
             return false;
         }
 
-        /// <summary>有効なベクトルか判定</summary>
+        /// <summary>Determines whether the vector is nonempty and contains no NaN elements.</summary>
         public static bool IsValid(Vector vector) {
             if (vector.Dim < 1) {
                 return false;
@@ -320,22 +331,22 @@ namespace Algebra {
             return true;
         }
 
-        /// <summary>等しいか判定</summary>
+        /// <summary>Determines whether the specified object is equal to this instance.</summary>
         public override bool Equals(object obj) {
             return (obj is not null) && obj is Vector vector && vector == this;
         }
 
-        /// <summary>ハッシュ値</summary>
+        /// <summary>Returns a hash code.</summary>
         public override int GetHashCode() {
             return Dim > 0 ? v[0].GetHashCode() : 0;
         }
 
-        /// <summary>クローン</summary>
+        /// <summary>Creates a clone.</summary>
         public object Clone() {
             return new Vector(v);
         }
 
-        /// <summary>コピー</summary>
+        /// <summary>Creates a copy.</summary>
         public Vector Copy() {
             return new Vector(v);
         }

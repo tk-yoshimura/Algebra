@@ -4,10 +4,10 @@ using System.Diagnostics;
 using System.Linq;
 
 namespace Algebra {
-    /// <summary>行列クラス</summary>
+    /// <summary>Represents a matrix.</summary>
     public partial class Matrix {
-        /// <summary>固有値計算</summary>
-        /// <param name="precision_level">精度(収束ループを回す回数)</param>
+        /// <summary>Computes the eigenvalues.</summary>
+        /// <param name="precision_level">The iteration limit for convergence.</param>
         public static ddouble[] EigenValues(Matrix m, int precision_level = -1) {
             if (!IsSquare(m) || m.Size < 1) {
                 throw new ArgumentException("not square matrix", nameof(m));
@@ -90,10 +90,10 @@ namespace Algebra {
             return SortEigenByNorm(eigen_values);
         }
 
-        /// <summary>固有値・固有ベクトル</summary>
-        /// <param name="eigen_values">固有値</param>
-        /// <param name="eigen_vectors">固有ベクトル</param>
-        /// <param name="precision_level">精度(収束ループを回す回数)</param>
+        /// <summary>Computes the eigenvalues and eigenvectors.</summary>
+        /// <param name="precision_level">The iteration limit for convergence.</param>
+        /// <returns>The eigenvalues and their corresponding eigenvectors,
+        /// ordered by descending eigenvalue magnitude.</returns>
         public static (ddouble[] eigen_values, Vector[] eigen_vectors) EigenValueVectors(Matrix m, int precision_level = -1) {
             if (!IsSquare(m) || m.Size < 1) {
                 throw new ArgumentException("not square matrix", nameof(m));

@@ -2,7 +2,7 @@
 using System.Diagnostics;
 
 namespace Algebra {
-    /// <summary>行列クラス</summary>
+    /// <summary>Represents a matrix.</summary>
     public partial class MatrixHP {
         private static qdouble Det2x2(MatrixHP m) {
             Debug.Assert(m.Shape == (2, 2));
@@ -23,7 +23,7 @@ namespace Algebra {
             return det;
         }
 
-        /// <summary>行列式</summary>
+        /// <summary>The determinant of the matrix.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public qdouble Det {
             get {

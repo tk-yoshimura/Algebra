@@ -2,9 +2,9 @@
 using System.Diagnostics;
 
 namespace Algebra {
-    /// <summary>行列クラス</summary>
+    /// <summary>Represents a matrix.</summary>
     public partial class MatrixHP {
-        /// <summary>トレース</summary>
+        /// <summary>The trace of the matrix.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public qdouble Trace {
             get {

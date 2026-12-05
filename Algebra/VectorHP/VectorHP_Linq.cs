@@ -2,9 +2,9 @@
 using System;
 
 namespace Algebra {
-    ///<summary>ベクトルクラス</summary>
+    /// <summary>Represents a vector.</summary>
     public partial class VectorHP {
-        /// <summary>Any句</summary>
+        /// <summary>Determines whether any element satisfies a condition.</summary>
         public static bool Any(VectorHP vector, Func<qdouble, bool> cond) {
             for (int i = 0; i < vector.Dim; i++) {
                 if (cond(vector.v[i])) {
@@ -15,7 +15,7 @@ namespace Algebra {
             return false;
         }
 
-        /// <summary>All句</summary>
+        /// <summary>Determines whether all elements satisfy a condition.</summary>
         public static bool All(VectorHP vector, Func<qdouble, bool> cond) {
             for (int i = 0; i < vector.Dim; i++) {
                 if (!cond(vector.v[i])) {
@@ -26,7 +26,7 @@ namespace Algebra {
             return true;
         }
 
-        /// <summary>Count句</summary>
+        /// <summary>Counts the elements that satisfy a condition.</summary>
         public static long Count(VectorHP vector, Func<qdouble, bool> cond) {
             long cnt = 0;
 

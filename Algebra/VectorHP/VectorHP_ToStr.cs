@@ -2,9 +2,9 @@
 using System.Text;
 
 namespace Algebra {
-    ///<summary>ベクトルクラス</summary>
+    /// <summary>Represents a vector.</summary>
     public partial class VectorHP {
-        /// <summary>文字列化</summary>
+        /// <summary>Returns a string representation.</summary>
         public override string ToString() {
             if (!IsValid(this)) {
                 return "invalid";

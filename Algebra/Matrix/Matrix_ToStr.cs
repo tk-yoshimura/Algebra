@@ -2,9 +2,9 @@
 using System.Text;
 
 namespace Algebra {
-    /// <summary>行列クラス</summary>
+    /// <summary>Represents a matrix.</summary>
     public partial class Matrix {
-        /// <summary>文字列化</summary>
+        /// <summary>Returns a string representation.</summary>
         public override string ToString() {
             if (!IsValid(this)) {
                 return "invalid";

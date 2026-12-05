@@ -2,9 +2,9 @@
 using System;
 
 namespace Algebra {
-    /// <summary>行列クラス</summary>
+    /// <summary>Represents a matrix.</summary>
     public partial class Matrix {
-        /// <summary>コレスキー分解</summary>
+        /// <summary>Computes the Cholesky decomposition.</summary>
         public static Matrix Cholesky(Matrix m, bool enable_check_symmetric = true) {
             if (!IsSquare(m)) {
                 throw new ArgumentException("not square matrix", nameof(m));
@@ -47,7 +47,7 @@ namespace Algebra {
             return l;
         }
 
-        /// <summary>正定値対称行列に対する逆行列</summary>
+        /// <summary>Inverts a symmetric positive definite matrix.</summary>
         public static Matrix InversePositiveSymmetric(Matrix m, bool enable_check_symmetric = true) {
             if (!IsSquare(m)) {
                 throw new ArgumentException("not square matrix", nameof(m));
@@ -101,7 +101,7 @@ namespace Algebra {
             return w;
         }
 
-        /// <summary>正定値対称行列に対する連立方程式の解</summary>
+        /// <summary>Solves a linear system with a symmetric positive definite coefficient matrix.</summary>
         public static Vector SolvePositiveSymmetric(Matrix m, Vector v, bool enable_check_symmetric = true) {
             if (!IsSquare(m) || m.Size != v.Dim) {
                 throw new ArgumentException("invalid size", $"{nameof(m)}, {nameof(v)}");
@@ -121,7 +121,7 @@ namespace Algebra {
 
             v = v.Copy();
 
-            // 前進消去
+            // Forward elimination
             for (int i = 0; i < n; i++) {
                 ddouble inv_mii = 1d / l.e[i, i];
                 v[i] *= inv_mii;
@@ -132,7 +132,7 @@ namespace Algebra {
                 }
             }
 
-            // 後退代入
+            // Backward substitution
             for (int i = n - 1; i >= 0; i--) {
                 ddouble inv_mii = 1d / l.e[i, i];
                 v[i] *= inv_mii;

@@ -2,14 +2,14 @@
 using System;
 
 namespace Algebra {
-    /// <summary>行列クラス</summary>
+    /// <summary>Represents a matrix.</summary>
     public partial class MatrixHP {
-        /// <summary>単項プラス</summary>
+        /// <summary>Applies unary plus.</summary>
         public static MatrixHP operator +(MatrixHP matrix) {
             return matrix.Copy();
         }
 
-        /// <summary>単項マイナス</summary>
+        /// <summary>Negates each element.</summary>
         public static MatrixHP operator -(MatrixHP matrix) {
             qdouble[,] ret = new qdouble[matrix.Rows, matrix.Columns], e = matrix.e;
 
@@ -22,7 +22,7 @@ namespace Algebra {
             return new MatrixHP(ret, cloning: false);
         }
 
-        /// <summary>行列加算</summary>
+        /// <summary>Adds two matrices.</summary>
         public static MatrixHP operator +(MatrixHP matrix1, MatrixHP matrix2) {
             if (matrix1.Shape != matrix2.Shape) {
                 throw new ArgumentException("mismatch size", $"{nameof(matrix1)},{nameof(matrix2)}");
@@ -39,7 +39,7 @@ namespace Algebra {
             return new MatrixHP(ret, cloning: false);
         }
 
-        /// <summary>行列減算</summary>
+        /// <summary>Subtracts one matrix from another.</summary>
         public static MatrixHP operator -(MatrixHP matrix1, MatrixHP matrix2) {
             if (matrix1.Shape != matrix2.Shape) {
                 throw new ArgumentException("mismatch size", $"{nameof(matrix1)},{nameof(matrix2)}");
@@ -56,7 +56,7 @@ namespace Algebra {
             return new MatrixHP(ret, cloning: false);
         }
 
-        /// <summary>要素ごとに積算</summary>
+        /// <summary>Multiplies two matrices element by element.</summary>
         public static MatrixHP ElementwiseMul(MatrixHP matrix1, MatrixHP matrix2) {
             if (matrix1.Shape != matrix2.Shape) {
                 throw new ArgumentException("mismatch size", $"{nameof(matrix1)},{nameof(matrix2)}");
@@ -73,7 +73,7 @@ namespace Algebra {
             return new MatrixHP(ret, cloning: false);
         }
 
-        /// <summary>要素ごとに除算</summary>
+        /// <summary>Divides two matrices element by element.</summary>
         public static MatrixHP ElementwiseDiv(MatrixHP matrix1, MatrixHP matrix2) {
             if (matrix1.Shape != matrix2.Shape) {
                 throw new ArgumentException("mismatch size", $"{nameof(matrix1)},{nameof(matrix2)}");
@@ -90,7 +90,7 @@ namespace Algebra {
             return new MatrixHP(ret, cloning: false);
         }
 
-        /// <summary>行列乗算</summary>
+        /// <summary>Multiplies two matrices.</summary>
         public static MatrixHP operator *(MatrixHP matrix1, MatrixHP matrix2) {
             if (matrix1.Columns != matrix2.Rows) {
                 throw new ArgumentException($"mismatch {nameof(matrix1.Columns)} {nameof(matrix2.Rows)}", $"{nameof(matrix1)},{nameof(matrix2)}");
@@ -113,7 +113,7 @@ namespace Algebra {
             return new MatrixHP(ret, cloning: false);
         }
 
-        /// <summary>行列・列ベクトル乗算</summary>
+        /// <summary>Multiplies a matrix by a column vector.</summary>
         public static VectorHP operator *(MatrixHP matrix, VectorHP vector) {
             if (matrix.Columns != vector.Dim) {
                 throw new ArgumentException($"mismatch {nameof(matrix.Columns)} {nameof(vector.Dim)}", $"{nameof(matrix)},{nameof(vector)}");
@@ -135,7 +135,7 @@ namespace Algebra {
             return new VectorHP(ret, cloning: false);
         }
 
-        /// <summary>行列・行ベクトル乗算</summary>
+        /// <summary>Multiplies a row vector by a matrix.</summary>
         public static VectorHP operator *(VectorHP vector, MatrixHP matrix) {
             if (vector.Dim != matrix.Rows) {
                 throw new ArgumentException($"mismatch {nameof(vector.Dim)} {nameof(matrix.Rows)}", $"{nameof(vector)},{nameof(matrix)}");
@@ -157,7 +157,7 @@ namespace Algebra {
             return new VectorHP(ret, cloning: false);
         }
 
-        /// <summary>行列スカラー加算</summary>
+        /// <summary>Adds a scalar to each matrix element.</summary>
         public static MatrixHP operator +(qdouble r, MatrixHP matrix) {
             qdouble[,] ret = new qdouble[matrix.Rows, matrix.Columns], e = matrix.e;
 
@@ -170,12 +170,12 @@ namespace Algebra {
             return new MatrixHP(ret, cloning: false);
         }
 
-        /// <summary>行列スカラー加算</summary>
+        /// <summary>Adds a scalar to each matrix element.</summary>
         public static MatrixHP operator +(MatrixHP matrix, qdouble r) {
             return r + matrix;
         }
 
-        /// <summary>行列スカラー減算</summary>
+        /// <summary>Computes an element-wise difference with a scalar.</summary>
         public static MatrixHP operator -(qdouble r, MatrixHP matrix) {
             qdouble[,] ret = new qdouble[matrix.Rows, matrix.Columns], e = matrix.e;
 
@@ -188,12 +188,12 @@ namespace Algebra {
             return new MatrixHP(ret, cloning: false);
         }
 
-        /// <summary>行列スカラー減算</summary>
+        /// <summary>Computes an element-wise difference with a scalar.</summary>
         public static MatrixHP operator -(MatrixHP matrix, qdouble r) {
             return (-r) + matrix;
         }
 
-        /// <summary>行列スカラー倍</summary>
+        /// <summary>Multiplies each matrix element by a scalar.</summary>
         public static MatrixHP operator *(qdouble r, MatrixHP matrix) {
             qdouble[,] ret = new qdouble[matrix.Rows, matrix.Columns], e = matrix.e;
 
@@ -206,12 +206,12 @@ namespace Algebra {
             return new MatrixHP(ret, cloning: false);
         }
 
-        /// <summary>行列スカラー倍</summary>
+        /// <summary>Multiplies each matrix element by a scalar.</summary>
         public static MatrixHP operator *(MatrixHP matrix, qdouble r) {
             return r * matrix;
         }
 
-        /// <summary>行列スカラー除算</summary>
+        /// <summary>Computes an element-wise quotient with a scalar.</summary>
         public static MatrixHP operator /(qdouble r, MatrixHP matrix) {
             qdouble[,] ret = new qdouble[matrix.Rows, matrix.Columns], e = matrix.e;
 
@@ -224,9 +224,15 @@ namespace Algebra {
             return new MatrixHP(ret, cloning: false);
         }
 
-        /// <summary>行列スカラー除算</summary>
+        /// <summary>Computes an element-wise quotient with a scalar.</summary>
         public static MatrixHP operator /(MatrixHP matrix, qdouble r) {
-            return (1 / r) * matrix;
+            qdouble[,] ret = new qdouble[matrix.Rows, matrix.Columns];
+            for (int i = 0; i < matrix.Rows; i++) {
+                for (int j = 0; j < matrix.Columns; j++) {
+                    ret[i, j] = matrix.e[i, j] / r;
+                }
+            }
+            return new MatrixHP(ret, cloning: false);
         }
 
         public static MatrixHP DiagonalAdd(MatrixHP matrix, qdouble r) {
@@ -241,7 +247,7 @@ namespace Algebra {
             return ret;
         }
 
-        /// <summary>行列が等しいか</summary>
+        /// <summary>Determines whether two matrices are equal.</summary>
         public static bool operator ==(MatrixHP matrix1, MatrixHP matrix2) {
             if (ReferenceEquals(matrix1, matrix2)) {
                 return true;
@@ -265,7 +271,7 @@ namespace Algebra {
             return true;
         }
 
-        /// <summary>行列が異なるか判定</summary>
+        /// <summary>Determines whether two matrices are unequal.</summary>
         public static bool operator !=(MatrixHP matrix1, MatrixHP matrix2) {
             return !(matrix1 == matrix2);
         }

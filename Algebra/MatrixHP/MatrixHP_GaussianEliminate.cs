@@ -3,7 +3,7 @@ using System;
 using System.Diagnostics;
 
 namespace Algebra {
-    /// <summary>行列クラス</summary>
+    /// <summary>Represents a matrix.</summary>
     public partial class MatrixHP {
         private static MatrixHP Invert2x2(MatrixHP m) {
             Debug.Assert(m.Shape == (2, 2));
@@ -40,7 +40,7 @@ namespace Algebra {
             ) / qdouble.Ldexp(Det3x3(m), exponent);
         }
 
-        /// <summary>ガウスの消去法</summary>
+        /// <summary>Inverts the matrix using Gaussian elimination.</summary>
         private static MatrixHP GaussianEliminate(MatrixHP m) {
             if (!IsSquare(m)) {
                 throw new ArgumentException("not square MatrixHP", nameof(m));
@@ -59,7 +59,7 @@ namespace Algebra {
                 qdouble pivot = qdouble.Abs(u.e[i, i]);
                 int p = i;
 
-                //ピボット選択
+                // Select the pivot.
                 for (int j = i + 1; j < n; j++) {
                     if (qdouble.Abs(u.e[j, i]) > pivot) {
                         pivot = qdouble.Abs(u.e[j, i]);
@@ -67,12 +67,12 @@ namespace Algebra {
                     }
                 }
 
-                //ピボットが閾値以下ならばMは正則行列でないので逆行列は存在しない
+                // Treat M as singular if the pivot is at or below the threshold.
                 if (qdouble.ILogB(pivot) <= -200) {
                     return Invalid(v.Rows, v.Columns);
                 }
 
-                //行入れ替え
+                // Swap rows.
                 if (p != i) {
                     for (int j = 0; j < n; j++) {
                         (u.e[p, j], u.e[i, j]) = (u.e[i, j], u.e[p, j]);
@@ -83,7 +83,7 @@ namespace Algebra {
                     }
                 }
 
-                // 前進消去
+                // Forward elimination
                 qdouble inv_mii = 1d / u.e[i, i];
                 u.e[i, i] = 1d;
                 for (int j = i + 1; j < n; j++) {
@@ -105,7 +105,7 @@ namespace Algebra {
                 }
             }
 
-            // 後退代入
+            // Backward substitution
             for (int i = n - 1; i >= 0; i--) {
                 for (int j = i - 1; j >= 0; j--) {
                     qdouble mul = u.e[j, i];
@@ -123,7 +123,7 @@ namespace Algebra {
             return v;
         }
 
-        /// <summary>連立方程式の解</summary>
+        /// <summary>Solves a system of linear equations.</summary>
         public static VectorHP Solve(MatrixHP m, VectorHP v) {
             if (!IsSquare(m) || m.Size != v.Dim) {
                 throw new ArgumentException("invalid size", $"{nameof(m)}, {nameof(v)}");
@@ -143,7 +143,7 @@ namespace Algebra {
                 qdouble pivot = qdouble.Abs(u.e[i, i]);
                 int p = i;
 
-                //ピボット選択
+                // Select the pivot.
                 for (int j = i + 1; j < n; j++) {
                     if (qdouble.Abs(u.e[j, i]) > pivot) {
                         pivot = qdouble.Abs(u.e[j, i]);
@@ -151,12 +151,12 @@ namespace Algebra {
                     }
                 }
 
-                //ピボットが閾値以下ならばMは正則行列でないので解は存在しない
+                // Treat the system as having no unique solution if the pivot is at or below the threshold.
                 if (qdouble.ILogB(pivot) <= -200) {
                     return VectorHP.Invalid(v.Dim);
                 }
 
-                //行入れ替え
+                // Swap rows.
                 if (p != i) {
                     for (int j = 0; j < n; j++) {
                         (u.e[p, j], u.e[i, j]) = (u.e[i, j], u.e[p, j]);
@@ -165,7 +165,7 @@ namespace Algebra {
                     (v[p], v[i]) = (v[i], v[p]);
                 }
 
-                // 前進消去
+                // Forward elimination
                 qdouble inv_mii = 1d / u.e[i, i];
                 u.e[i, i] = 1d;
                 for (int j = i + 1; j < n; j++) {
@@ -183,7 +183,7 @@ namespace Algebra {
                 }
             }
 
-            // 後退代入
+            // Backward substitution
             for (int i = n - 1; i >= 0; i--) {
                 for (int j = i - 1; j >= 0; j--) {
                     qdouble mul = u.e[j, i];

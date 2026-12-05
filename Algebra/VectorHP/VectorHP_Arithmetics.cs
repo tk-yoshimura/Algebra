@@ -3,14 +3,14 @@ using System;
 using System.Linq;
 
 namespace Algebra {
-    ///<summary>ベクトルクラス</summary>
+    /// <summary>Represents a vector.</summary>
     public partial class VectorHP {
-        /// <summary>単項プラス</summary>
+        /// <summary>Applies unary plus.</summary>
         public static VectorHP operator +(VectorHP vector) {
             return (VectorHP)vector.Clone();
         }
 
-        /// <summary>単項マイナス</summary>
+        /// <summary>Negates each element.</summary>
         public static VectorHP operator -(VectorHP vector) {
             qdouble[] ret = new qdouble[vector.Dim], v = vector.v;
 
@@ -21,7 +21,7 @@ namespace Algebra {
             return new VectorHP(ret, cloning: false);
         }
 
-        /// <summary>ベクトル加算</summary>
+        /// <summary>Adds two vectors.</summary>
         public static VectorHP operator +(VectorHP vector1, VectorHP vector2) {
             if (vector1.Dim != vector2.Dim) {
                 throw new ArgumentException("mismatch size", $"{nameof(vector1)},{nameof(vector2)}");
@@ -36,7 +36,7 @@ namespace Algebra {
             return new VectorHP(ret, cloning: false);
         }
 
-        /// <summary>ベクトル減算</summary>
+        /// <summary>Subtracts one vector from another.</summary>
         public static VectorHP operator -(VectorHP vector1, VectorHP vector2) {
             if (vector1.Dim != vector2.Dim) {
                 throw new ArgumentException("mismatch size", $"{nameof(vector1)},{nameof(vector2)}");
@@ -51,7 +51,7 @@ namespace Algebra {
             return new VectorHP(ret, cloning: false);
         }
 
-        /// <summary>ベクトル乗算</summary>
+        /// <summary>Multiplies two vectors element by element.</summary>
         public static VectorHP operator *(VectorHP vector1, VectorHP vector2) {
             if (vector1.Dim != vector2.Dim) {
                 throw new ArgumentException("mismatch size", $"{nameof(vector1)},{nameof(vector2)}");
@@ -66,7 +66,7 @@ namespace Algebra {
             return new VectorHP(ret, cloning: false);
         }
 
-        /// <summary>ベクトル除算</summary>
+        /// <summary>Divides two vectors element by element.</summary>
         public static VectorHP operator /(VectorHP vector1, VectorHP vector2) {
             if (vector1.Dim != vector2.Dim) {
                 throw new ArgumentException("mismatch size", $"{nameof(vector1)},{nameof(vector2)}");
@@ -81,7 +81,7 @@ namespace Algebra {
             return new VectorHP(ret, cloning: false);
         }
 
-        /// <summary>スカラー加算</summary>
+        /// <summary>Adds a scalar to each vector element.</summary>
         public static VectorHP operator +(qdouble r, VectorHP vector) {
             qdouble[] ret = new qdouble[vector.Dim], v = vector.v;
 
@@ -92,12 +92,12 @@ namespace Algebra {
             return new VectorHP(ret, cloning: false);
         }
 
-        /// <summary>スカラー加算</summary>
+        /// <summary>Adds a scalar to each vector element.</summary>
         public static VectorHP operator +(VectorHP vector, qdouble r) {
             return r + vector;
         }
 
-        /// <summary>スカラー減算</summary>
+        /// <summary>Computes an element-wise difference with a scalar.</summary>
         public static VectorHP operator -(qdouble r, VectorHP vector) {
             qdouble[] ret = new qdouble[vector.Dim], v = vector.v;
 
@@ -108,12 +108,12 @@ namespace Algebra {
             return new VectorHP(ret, cloning: false);
         }
 
-        /// <summary>スカラー減算</summary>
+        /// <summary>Computes an element-wise difference with a scalar.</summary>
         public static VectorHP operator -(VectorHP vector, qdouble r) {
             return (-r) + vector;
         }
 
-        /// <summary>スカラー倍</summary>
+        /// <summary>Multiplies each vector element by a scalar.</summary>
         public static VectorHP operator *(qdouble r, VectorHP vector) {
             qdouble[] ret = new qdouble[vector.Dim], v = vector.v;
 
@@ -124,12 +124,12 @@ namespace Algebra {
             return new VectorHP(ret, cloning: false);
         }
 
-        /// <summary>スカラー倍</summary>
+        /// <summary>Multiplies each vector element by a scalar.</summary>
         public static VectorHP operator *(VectorHP vector, qdouble r) {
             return r * vector;
         }
 
-        /// <summary>スカラー除算</summary>
+        /// <summary>Computes an element-wise quotient with a scalar.</summary>
         public static VectorHP operator /(qdouble r, VectorHP vector) {
             qdouble[] ret = new qdouble[vector.Dim], v = vector.v;
 
@@ -140,12 +140,16 @@ namespace Algebra {
             return new VectorHP(ret, cloning: false);
         }
 
-        /// <summary>スカラー除算</summary>
+        /// <summary>Computes an element-wise quotient with a scalar.</summary>
         public static VectorHP operator /(VectorHP vector, qdouble r) {
-            return (1d / r) * vector;
+            qdouble[] ret = new qdouble[vector.Dim];
+            for (int i = 0; i < vector.Dim; i++) {
+                ret[i] = vector.v[i] / r;
+            }
+            return new VectorHP(ret, cloning: false);
         }
 
-        /// <summary>内積</summary>
+        /// <summary>Computes the dot product.</summary>
         public static qdouble Dot(VectorHP vector1, VectorHP vector2) {
             if (vector1.Dim != vector2.Dim) {
                 throw new ArgumentException("mismatch size", $"{nameof(vector1)},{nameof(vector2)}");
@@ -160,9 +164,9 @@ namespace Algebra {
             return sum;
         }
 
-        /// <summary>クロス積</summary>
+        /// <summary>Computes the cross product.</summary>
         public static VectorHP Cross(VectorHP vector1, VectorHP vector2) {
-            if (vector1.Dim != 3 || vector1.Dim != 3) {
+            if (vector1.Dim != 3 || vector2.Dim != 3) {
                 throw new ArgumentException("invalid size", $"{nameof(vector1)},{nameof(vector2)}");
             }
 
@@ -177,7 +181,7 @@ namespace Algebra {
             return new VectorHP(v, cloning: false);
         }
 
-        /// <summary>多項式</summary>
+        /// <summary>Evaluates a polynomial.</summary>
         public static qdouble Polynomial(qdouble x, VectorHP coef) {
             if (coef.Dim < 1) {
                 return 0d;
@@ -192,7 +196,7 @@ namespace Algebra {
             return y;
         }
 
-        /// <summary>多項式</summary>
+        /// <summary>Evaluates a polynomial.</summary>
         public static VectorHP Polynomial(VectorHP x, VectorHP coef) {
             if (coef.Dim < 1) {
                 return Zero(x.Dim);
@@ -211,7 +215,7 @@ namespace Algebra {
             return y;
         }
 
-        /// <summary>ベクトルが等しいか</summary>
+        /// <summary>Determines whether two vectors are equal.</summary>
         public static bool operator ==(VectorHP vector1, VectorHP vector2) {
             if (ReferenceEquals(vector1, vector2)) {
                 return true;
@@ -223,7 +227,7 @@ namespace Algebra {
             return vector1.v.SequenceEqual(vector2.v);
         }
 
-        /// <summary>ベクトルが異なるか判定</summary>
+        /// <summary>Determines whether two vectors are unequal.</summary>
         public static bool operator !=(VectorHP vector1, VectorHP vector2) {
             return !(vector1 == vector2);
         }

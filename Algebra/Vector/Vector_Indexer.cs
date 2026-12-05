@@ -4,21 +4,21 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace Algebra {
-    ///<summary>ベクトルクラス</summary>
+    /// <summary>Represents a vector.</summary>
     public partial class Vector {
-        /// <summary>インデクサ</summary>
+        /// <summary>Accesses an element by index.</summary>
         public ddouble this[int index] {
             get => v[index];
             set => v[index] = value;
         }
 
-        /// <summary>インデクサ</summary>
+        /// <summary>Accesses an element by index.</summary>
         public ddouble this[Index index] {
             get => v[index.GetOffset(Dim)];
             set => v[index.GetOffset(Dim)] = value;
         }
 
-        /// <summary>領域インデクサ</summary>
+        /// <summary>Accesses a slice by range.</summary>
         public Vector this[Range range] {
             get {
                 (int index, int counts) = range.GetOffsetAndLength(Dim);
@@ -44,7 +44,7 @@ namespace Algebra {
             }
         }
 
-        /// <summary>配列インデクサ</summary>
+        /// <summary>Accesses elements using a collection of indices.</summary>
         public Vector this[int[] indexes] {
             get {
                 ddouble[] ret = new ddouble[indexes.Length];
@@ -66,7 +66,7 @@ namespace Algebra {
             }
         }
 
-        /// <summary>配列インデクサ</summary>
+        /// <summary>Accesses elements using a collection of indices.</summary>
         public Vector this[IEnumerable<int> indexes] {
             get => this[[.. indexes]];
             set => this[[.. indexes]] = value;

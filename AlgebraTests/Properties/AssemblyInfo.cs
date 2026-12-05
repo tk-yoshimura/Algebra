@@ -1,9 +1,9 @@
 ﻿using System.Reflection;
 using System.Runtime.InteropServices;
 
-// アセンブリに関する一般情報は以下の属性セットをとおして制御されます。
-// アセンブリに関連付けられている情報を変更するには、
-// これらの属性値を変更してください。
+// The following attributes control the general information
+// associated with this assembly. To change that information,
+// edit the attribute values.
 [assembly: AssemblyTitle("AlgebraTests")]
 [assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]
@@ -13,23 +13,23 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
-// ComVisible を false に設定すると、その型はこのアセンブリ内で COM コンポーネントから 
-// 参照できなくなります。このアセンブリ内で COM から型にアクセスする必要がある場合は、 
-// その型の ComVisible 属性を true に設定してください。
+// Setting ComVisible to false hides the types in this assembly from COM.
+// To make a type accessible from COM,
+// set its ComVisible attribute to true.
 [assembly: ComVisible(false)]
 
-// このプロジェクトが COM に公開される場合、次の GUID が typelib の ID になります
+// If the project is exposed to COM, the following GUID identifies the type library.
 [assembly: Guid("7b38309a-6acb-4a1e-a583-97f1910e8f56")]
 
-// アセンブリのバージョン情報は次の 4 つの値で構成されています:
+// The assembly version consists of four values.
 //
-//      メジャー バージョン
-//      マイナー バージョン
-//      ビルド番号
+//      Major version
+//      Minor version
+//      Build number
 //      Revision
 //
-// すべての値を指定するか、以下のように '*' を使用してビルド番号とリビジョン番号を 
-// 既定値にすることができます:
-//[アセンブリ: AssemblyVersion("1.0.*")]
+// You can specify all four values or use '*' as shown below to use the
+// default build and revision numbers.
+// [assembly: AssemblyVersion("1.0.*")]
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyFileVersion("1.0.0.0")]

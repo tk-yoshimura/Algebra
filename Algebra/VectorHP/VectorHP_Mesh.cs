@@ -1,9 +1,9 @@
 ﻿using DoubleDouble;
 
 namespace Algebra {
-    ///<summary>ベクトルクラス</summary>
+    /// <summary>Represents a vector.</summary>
     public partial class VectorHP {
-        /// <summary>メッシュグリッド</summary>
+        /// <summary>Creates a mesh grid.</summary>
         public static (VectorHP x, VectorHP y) MeshGrid(VectorHP x, VectorHP y) {
             int n = checked(x.Dim * y.Dim);
 
@@ -23,7 +23,7 @@ namespace Algebra {
             );
         }
 
-        /// <summary>メッシュグリッド</summary>
+        /// <summary>Creates a mesh grid.</summary>
         public static (VectorHP x, VectorHP y, VectorHP z) MeshGrid(VectorHP x, VectorHP y, VectorHP z) {
             int n = checked(x.Dim * y.Dim * z.Dim);
 
@@ -47,7 +47,7 @@ namespace Algebra {
             );
         }
 
-        /// <summary>メッシュグリッド</summary>
+        /// <summary>Creates a mesh grid.</summary>
         public static (VectorHP x, VectorHP y, VectorHP z, VectorHP w) MeshGrid(VectorHP x, VectorHP y, VectorHP z, VectorHP w) {
             int n = checked(x.Dim * y.Dim * z.Dim * w.Dim);
 
