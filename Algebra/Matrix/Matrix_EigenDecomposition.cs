@@ -125,8 +125,17 @@ namespace Algebra {
             }
 
             private static (ddouble first, ddouble second, ddouble offset, ddouble correction) Eigenvalues2x2(ddouble a, ddouble b, ddouble c, ddouble d) {
-                if (ddouble.IsZero(b) && ddouble.IsZero(c)) {
+                if (ddouble.IsZero(b) || ddouble.IsZero(c)) {
                     return (a, d, a - d, ddouble.Zero);
+                }
+
+                if (a == d) {
+                    // Split the exponent of b * c so the product stays in range before taking the root.
+                    int upperExponent = ddouble.ILogB(b);
+                    int rootExponent = (upperExponent + ddouble.ILogB(c)) >> 1;
+                    ddouble radicand = ddouble.ScaleB(b, -upperExponent) * ddouble.ScaleB(c, upperExponent - 2 * rootExponent);
+                    ddouble coupling = ddouble.ScaleB(ddouble.Sqrt(radicand), rootExponent);
+                    return (a + coupling, d - coupling, coupling, coupling);
                 }
 
                 ddouble scale = ddouble.Max(ddouble.Max(ddouble.Abs(a), ddouble.Abs(d)), ddouble.Max(ddouble.Abs(b), ddouble.Abs(c)));

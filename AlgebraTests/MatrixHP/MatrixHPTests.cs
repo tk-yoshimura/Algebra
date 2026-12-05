@@ -8,6 +8,33 @@ namespace AlgebraTests {
     [TestClass]
     public partial class MatrixHPTests {
         [TestMethod]
+        public void QuadDoubleScalarOperatorsPreserveLowBitsAndOperandOrder() {
+            qdouble delta = qdouble.ScaleB(qdouble.One, -160);
+            qdouble scalar = 4d + delta;
+            MatrixHP matrix = new double[,] { { 4d, -2d, 8d }, { 1d, -4d, 2d } };
+
+            MatrixHP sum = scalar + matrix, product = scalar * matrix;
+            MatrixHP leftDifference = scalar - matrix, rightDifference = matrix - scalar;
+            MatrixHP leftQuotient = scalar / matrix, rightQuotient = matrix / scalar;
+
+            Assert.AreEqual(delta, leftDifference[0, 0]);
+            Assert.AreEqual(-delta, rightDifference[0, 0]);
+            Assert.AreEqual(sum, matrix + scalar);
+            Assert.AreEqual(product, matrix * scalar);
+            for (int i = 0; i < matrix.Rows; i++) {
+                for (int j = 0; j < matrix.Columns; j++) {
+                    qdouble value = matrix[i, j];
+                    Assert.AreEqual(scalar + value, sum[i, j]);
+                    Assert.AreEqual(scalar * value, product[i, j]);
+                    Assert.AreEqual(scalar - value, leftDifference[i, j]);
+                    Assert.AreEqual(value - scalar, rightDifference[i, j]);
+                    Assert.AreEqual(scalar / value, leftQuotient[i, j]);
+                    Assert.AreEqual(value / scalar, rightQuotient[i, j]);
+                }
+            }
+        }
+
+        [TestMethod]
         public void DoubleDoubleArrayConversionPreservesRectangularShapeAndCopiesStorage() {
             ddouble standardValue = 1 + ddouble.Ldexp(ddouble.One, -80);
             qdouble widenedValue = 1 + qdouble.Ldexp(qdouble.One, -80);
@@ -234,6 +261,38 @@ namespace AlgebraTests {
                 { upperLeft, column.Vertical },
                 { lowerLeft, MatrixHP.Fill(1, precise) },
             }));
+        }
+
+        [TestMethod]
+        public void ConcatCopiesDoubleDoubleBlocksAlongsideHighPrecisionInputs() {
+            ddouble standardValue = 1d + ddouble.ScaleB(ddouble.One, -80);
+            qdouble highValue = 2d + qdouble.ScaleB(qdouble.One, -160);
+            Matrix standardMatrix = new ddouble[,] { { 10d, standardValue } };
+            Vector standardVector = (standardValue, 8);
+            MatrixHP highMatrix = new double[,] { { 3d, 4d }, { 5d, 6d } };
+            VectorHP highVector = (highValue, 2);
+
+            MatrixHP mixed = MatrixHP.Concat(new object[,] {
+                { highVector, highMatrix, standardVector },
+                { 9d, standardMatrix, 12d },
+            });
+            MatrixHP standardOnly = MatrixHP.Concat(new Matrix[,] { { standardMatrix, standardMatrix } });
+
+            standardVector[0] = 0d;
+            standardMatrix[0, 1] = 0d;
+            Assert.AreEqual((MatrixHP)new qdouble[,] {
+                { highValue, 3d, 4d, standardValue }, { 2d, 5d, 6d, 8d }, { 9d, 10d, standardValue, 12d },
+            }, mixed);
+            Assert.AreEqual((MatrixHP)new qdouble[,] { { 10d, standardValue, 10d, standardValue } }, standardOnly);
+        }
+
+        [TestMethod]
+        public void ConcatRejectsDoubleDoubleBlocksWithIncompatibleDimensions() {
+            Matrix standardMatrix = Matrix.Identity(2);
+            Vector standardVector = (1, 2);
+
+            Assert.ThrowsExactly<ArgumentException>(() => MatrixHP.Concat(new object[,] { { standardMatrix, 1d } }));
+            Assert.ThrowsExactly<ArgumentException>(() => MatrixHP.Concat(new object[,] { { standardVector }, { MatrixHP.Identity(2) } }));
         }
 
         [TestMethod]

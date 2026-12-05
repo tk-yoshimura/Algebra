@@ -215,6 +215,46 @@ namespace AlgebraTests {
         }
 
         [TestMethod]
+        [DataRow(2)]
+        [DataRow(3)]
+        public void SmallInverseSurvivesOverflowOfTheScaledDeterminant(int size) {
+            Matrix matrix = Matrix.Identity(size);
+            matrix[0, 1] = 1d;
+            matrix[1, 0] = -1d;
+            Matrix expected = Matrix.Identity(size);
+            expected[0, 0] = expected[1, 1] = 0.5d;
+            expected[0, 1] = -0.5d;
+            expected[1, 0] = 0.5d;
+
+            Matrix large = Matrix.ScaleB(matrix, 1023);
+            MatrixHP largeHigh = large;
+
+            Assert.AreEqual(expected, Matrix.ScaleB(large.Inverse, 1023));
+            Assert.AreEqual((MatrixHP)expected, MatrixHP.ScaleB(largeHigh.Inverse, 1023));
+        }
+
+        [TestMethod]
+        public void SmallInversePreservesStructuralZerosWhenTheReciprocalOverflows() {
+            Matrix matrix = Matrix.ScaleB(Matrix.Identity(2), -1074);
+            Matrix inverse = matrix.Inverse;
+            MatrixHP highInverse = ((MatrixHP)matrix).Inverse;
+
+            Assert.AreEqual(Matrix.FromDiagonals([ddouble.PositiveInfinity, ddouble.PositiveInfinity]), inverse);
+            Assert.AreEqual(MatrixHP.FromDiagonals([qdouble.PositiveInfinity, qdouble.PositiveInfinity]), highInverse);
+        }
+
+        [TestMethod]
+        [DataRow(1023, 1d, 0d, 1d)]
+        [DataRow(-1074, 0d, 0.5d, 0.5d)]
+        public void LinearSolvePreservesFiniteResultsAtTheExponentLimits(int exponent, double rhsY, double expectedX, double expectedY) {
+            Matrix matrix = Matrix.ScaleB(new double[,] { { 1, 1 }, { -1, 1 } }, exponent);
+            Vector rhs = Vector.ScaleB((1d, rhsY), exponent);
+
+            Assert.AreEqual((Vector)(expectedX, expectedY), Matrix.Solve(matrix, rhs));
+            Assert.AreEqual((VectorHP)(expectedX, expectedY), MatrixHP.Solve(matrix, rhs));
+        }
+
+        [TestMethod]
         public void CrossProductChecksBothDimensions() {
             Assert.ThrowsExactly<ArgumentException>(() => VectorHP.Cross((1, 2, 3), (1, 2)));
             Assert.ThrowsExactly<ArgumentException>(() => VectorHP.Cross((1, 2, 3), (1, 2, 3, 4)));

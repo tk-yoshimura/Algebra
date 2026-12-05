@@ -125,8 +125,17 @@ namespace Algebra {
             }
 
             private static (qdouble first, qdouble second, qdouble offset, qdouble correction) Eigenvalues2x2(qdouble a, qdouble b, qdouble c, qdouble d) {
-                if (qdouble.IsZero(b) && qdouble.IsZero(c)) {
+                if (qdouble.IsZero(b) || qdouble.IsZero(c)) {
                     return (a, d, a - d, qdouble.Zero);
+                }
+
+                if (a == d) {
+                    // Split the exponent of b * c so the product stays in range before taking the root.
+                    int upperExponent = qdouble.ILogB(b);
+                    int rootExponent = (upperExponent + qdouble.ILogB(c)) >> 1;
+                    qdouble radicand = qdouble.ScaleB(b, -upperExponent) * qdouble.ScaleB(c, upperExponent - 2 * rootExponent);
+                    qdouble coupling = qdouble.ScaleB(qdouble.Sqrt(radicand), rootExponent);
+                    return (a + coupling, d - coupling, coupling, coupling);
                 }
 
                 qdouble scale = qdouble.Max(qdouble.Max(qdouble.Abs(a), qdouble.Abs(d)), qdouble.Max(qdouble.Abs(b), qdouble.Abs(c)));

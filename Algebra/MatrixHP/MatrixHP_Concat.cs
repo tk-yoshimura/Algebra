@@ -20,8 +20,14 @@ namespace Algebra {
                     if (block is MatrixHP matrix) {
                         sizes[i, j] = (matrix.Rows, matrix.Columns);
                     }
+                    else if (block is Matrix standardMatrix) {
+                        sizes[i, j] = (standardMatrix.Rows, standardMatrix.Columns);
+                    }
                     else if (block is VectorHP vector) {
                         sizes[i, j] = (vector.Dim, 1);
+                    }
+                    else if (block is Vector standardVector) {
+                        sizes[i, j] = (standardVector.Dim, 1);
                     }
                     else if (block is qdouble || block is ddouble || block is double || block is int || block is long || block is float || block is string) {
                         sizes[i, j] = (1, 1);
@@ -66,8 +72,25 @@ namespace Algebra {
                     if (block is MatrixHP matrix) {
                         m[row_range, column_range] = matrix;
                     }
+                    else if (block is Matrix standardMatrix) {
+                        int rowStart = row_ranges[i].start, columnStart = column_ranges[j].start;
+                        (int rows, int columns) = sizes[i, j];
+                        ddouble[,] source = standardMatrix.e;
+                        for (int r = 0; r < rows; r++) {
+                            for (int c = 0; c < columns; c++) {
+                                m.e[rowStart + r, columnStart + c] = source[r, c];
+                            }
+                        }
+                    }
                     else if (block is VectorHP vector) {
                         m[row_range, column_ranges[j].start] = vector;
+                    }
+                    else if (block is Vector standardVector) {
+                        int rowStart = row_ranges[i].start, column = column_ranges[j].start;
+                        ddouble[] source = standardVector.v;
+                        for (int r = 0; r < source.Length; r++) {
+                            m.e[rowStart + r, column] = source[r];
+                        }
                     }
                     else if (block is qdouble vqd) {
                         m[row_ranges[i].start, column_ranges[j].start] = vqd;

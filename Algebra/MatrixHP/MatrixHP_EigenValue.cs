@@ -37,8 +37,9 @@ namespace Algebra {
                 vectors = computeVectors ? [.. Enumerable.Range(0, size).Select(_ => VectorHP.Invalid(size))] : [];
             }
             else {
-                int exponent = m.MaxExponent;
-                MatrixHP scaled = ScaleB(m, -exponent);
+                // Equal diagonals allow the 2-by-2 coupling to be scaled separately.
+                int exponent = size == 2 && m.e[0, 0] == m.e[1, 1] ? 0 : m.MaxExponent;
+                MatrixHP scaled = exponent == 0 ? m : ScaleB(m, -exponent);
                 int iterations = precisionLevel >= 0 ? precisionLevel : 8 * size;
                 var (scaledValues, columns) = EigenDecomposition.Compute(scaled.e, iterations,
                     deflationTolerance: (qdouble)double.ScaleB(1d, -203),

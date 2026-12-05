@@ -5,6 +5,19 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace AlgebraTests {
     public partial class MatrixHPTests {
         [TestMethod]
+        public void EigenvectorsIncludeAnExactlyDecoupledCoordinate() {
+            MatrixHP matrix = new double[,] { { 1d, 1d, 0d }, { 0d, 2d, 0d }, { 0d, 0d, 3d } };
+            (qdouble[] eigenvalues, VectorHP[] vectors) = MatrixHP.EigenValueVectorHPs(matrix);
+
+            CollectionAssert.AreEqual(new qdouble[] { 3d, 2d, 1d }, eigenvalues);
+            Assert.AreEqual((VectorHP)(0d, 0d, 1d), vectors[0]);
+            for (int i = 0; i < vectors.Length; i++) {
+                Assert.IsTrue(qdouble.Abs(vectors[i].Norm - 1d) < 1e-58d);
+                Assert.IsTrue((matrix * vectors[i] - eigenvalues[i] * vectors[i]).Norm < 1e-58d);
+            }
+        }
+
+        [TestMethod]
         [DataRow(1, 2)]
         [DataRow(2, 3)]
         [DataRow(3, 4)]

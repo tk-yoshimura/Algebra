@@ -8,6 +8,31 @@ namespace AlgebraTests {
     [TestClass]
     public class VectorHPTests {
         [TestMethod]
+        public void QuadDoubleScalarOperatorsPreserveLowBitsAndOperandOrder() {
+            qdouble delta = qdouble.ScaleB(qdouble.One, -160);
+            qdouble scalar = 4d + delta;
+            VectorHP vector = (4d, -2d, 8d);
+
+            VectorHP sum = scalar + vector, product = scalar * vector;
+            VectorHP leftDifference = scalar - vector, rightDifference = vector - scalar;
+            VectorHP leftQuotient = scalar / vector, rightQuotient = vector / scalar;
+
+            Assert.AreEqual(delta, leftDifference[0]);
+            Assert.AreEqual(-delta, rightDifference[0]);
+            Assert.AreEqual(sum, vector + scalar);
+            Assert.AreEqual(product, vector * scalar);
+            for (int i = 0; i < vector.Dim; i++) {
+                qdouble value = vector[i];
+                Assert.AreEqual(scalar + value, sum[i]);
+                Assert.AreEqual(scalar * value, product[i]);
+                Assert.AreEqual(scalar - value, leftDifference[i]);
+                Assert.AreEqual(value - scalar, rightDifference[i]);
+                Assert.AreEqual(scalar / value, leftQuotient[i]);
+                Assert.AreEqual(value / scalar, rightQuotient[i]);
+            }
+        }
+
+        [TestMethod]
         public void DoubleDoubleArrayAndSequenceConversionsPreservePrecisionAndCopyStorage() {
             ddouble standardValue = 1 + ddouble.Ldexp(ddouble.One, -80);
             qdouble widenedValue = 1 + qdouble.Ldexp(qdouble.One, -80);
@@ -227,6 +252,22 @@ namespace AlgebraTests {
             Assert.AreEqual((VectorHP)(-1, 0, 1, precise, 2, 3), VectorHP.Concat(sequence, precise, "2", 3d));
             Assert.AreEqual((VectorHP)(-1, 0, 1, precise, 2), VectorHP.Concat(sequence, (VectorHP)(precise, 2)));
             Assert.ThrowsExactly<ArgumentException>(() => VectorHP.Concat(sequence, true));
+        }
+
+        [TestMethod]
+        public void ConcatCopiesDoubleDoubleVectorsAlongsideHighPrecisionInputs() {
+            ddouble standardValue = 1d + ddouble.ScaleB(ddouble.One, -80);
+            qdouble highValue = 2d + qdouble.ScaleB(qdouble.One, -160);
+            Vector standard = (standardValue, -3);
+            VectorHP high = (highValue, 5);
+
+            VectorHP mixed = VectorHP.Concat(high, standard, 7d);
+            VectorHP standardOnly = VectorHP.Concat(new Vector[] { standard, Vector.Zero(0), standard });
+
+            standard[0] = 0d;
+            high[0] = 0d;
+            Assert.AreEqual((VectorHP)(highValue, 5, (qdouble)standardValue, -3, 7), mixed);
+            Assert.AreEqual((VectorHP)((qdouble)standardValue, -3, (qdouble)standardValue, -3), standardOnly);
         }
 
         [TestMethod]
