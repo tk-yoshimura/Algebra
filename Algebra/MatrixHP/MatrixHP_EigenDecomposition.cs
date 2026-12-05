@@ -141,7 +141,7 @@ namespace Algebra {
                 qdouble scale = qdouble.Max(qdouble.Max(qdouble.Abs(a), qdouble.Abs(d)), qdouble.Max(qdouble.Abs(b), qdouble.Abs(c)));
                 qdouble halfDifference = qdouble.ScaleB(a / scale - d / scale, -1);
                 qdouble product = (b / scale) * (c / scale);
-                qdouble root = qdouble.Sqrt(halfDifference * halfDifference + product);
+                qdouble root = qdouble.Sqrt(qdouble.Square(halfDifference) + product);
 
                 // Derive the smaller offset from the product to avoid cancellation.
                 qdouble offset = halfDifference + qdouble.CopySign(root, halfDifference);
@@ -206,7 +206,7 @@ namespace Algebra {
                 qdouble square = qdouble.Zero;
                 for (int i = 0; i < vector.Length; i++) {
                     vector[i] /= scale;
-                    square += vector[i] * vector[i];
+                    square += qdouble.Square(vector[i]);
                 }
                 qdouble norm = qdouble.Sqrt(square);
                 for (int i = 0; i < vector.Length; i++) {

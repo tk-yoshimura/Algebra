@@ -15,7 +15,7 @@ namespace Algebra {
                             value -= lower[i, k] * lower[j, k];
                         }
                         lower[i, j] = value / lower[j, j];
-                        diagonal -= lower[i, j] * lower[i, j];
+                        diagonal -= qdouble.Square(lower[i, j]);
                     }
                     lower[i, i] = qdouble.Sqrt(diagonal);
                     for (int j = i + 1; j < size; j++) {

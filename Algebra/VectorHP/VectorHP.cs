@@ -208,8 +208,8 @@ namespace Algebra {
             get {
                 qdouble sum_sq = 0d;
 
-                foreach (var vi in v) {
-                    sum_sq += vi * vi;
+                foreach (qdouble value in v) {
+                    sum_sq += qdouble.Square(value);
                 }
 
                 return sum_sq;
@@ -218,19 +218,11 @@ namespace Algebra {
 
         /// <summary>The sum of the elements.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        public qdouble Sum {
-            get {
-                qdouble sum = qdouble.Zero;
-                foreach (qdouble value in v) {
-                    sum += value;
-                }
-                return sum;
-            }
-        }
+        public qdouble Sum => v.Sum();
 
         /// <summary>The arithmetic mean of the elements.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        public qdouble Mean => Sum / Dim;
+        public qdouble Mean => v.Average();
 
         /// <summary>The minimum element.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]

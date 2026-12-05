@@ -21,13 +21,13 @@ namespace Algebra {
                     qdouble square = qdouble.Zero;
                     for (int i = k; i < size; i++) {
                         reflector[i] = r[i, k] / scale;
-                        square += reflector[i] * reflector[i];
+                        square += qdouble.Square(reflector[i]);
                     }
                     reflector[k] += qdouble.CopySign(qdouble.Sqrt(square), reflector[k]);
 
                     square = qdouble.Zero;
                     for (int i = k; i < size; i++) {
-                        square += reflector[i] * reflector[i];
+                        square += qdouble.Square(reflector[i]);
                     }
                     qdouble coefficient = 2d / square;
 

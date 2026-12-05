@@ -14,7 +14,7 @@ namespace Algebra {
 
                 for (int i = 0; i < count; i++) {
                     right[i] = UnitColumn(count, i);
-                    squares[i] = Dot(columns[i], columns[i]);
+                    squares[i] = SquareNorm(columns[i]);
                     norms[i] = qdouble.Sqrt(squares[i]);
                 }
 
@@ -38,8 +38,8 @@ namespace Algebra {
 
                             Rotate(a, b, cosine, sine);
                             Rotate(right[i], right[j], cosine, sine);
-                            squares[i] = Dot(a, a);
-                            squares[j] = Dot(b, b);
+                            squares[i] = SquareNorm(a);
+                            squares[j] = SquareNorm(b);
                             norms[i] = qdouble.Sqrt(squares[i]);
                             norms[j] = qdouble.Sqrt(squares[j]);
                             converged = false;
@@ -80,8 +80,7 @@ namespace Algebra {
                     int axis = Enumerable.Range(0, size).MinBy(k => {
                         qdouble projection = qdouble.Zero;
                         for (int j = 0; j < i; j++) {
-                            qdouble component = basis[j][k];
-                            projection += component * component;
+                            projection += qdouble.Square(basis[j][k]);
                         }
                         return projection;
                     });
@@ -89,12 +88,12 @@ namespace Algebra {
                     qdouble[] column = UnitColumn(size, axis);
                     for (int j = 0; j < i; j++) {
                         qdouble[] previous = basis[j];
-                        qdouble projection = Dot(column, previous) / Dot(previous, previous);
+                        qdouble projection = Dot(column, previous) / SquareNorm(previous);
                         for (int k = 0; k < size; k++) {
                             column[k] -= projection * previous[k];
                         }
                     }
-                    Divide(column, qdouble.Sqrt(Dot(column, column)));
+                    Divide(column, qdouble.Sqrt(SquareNorm(column)));
                     basis[i] = column;
                 }
             }
@@ -110,6 +109,14 @@ namespace Algebra {
                 qdouble sum = qdouble.Zero;
                 for (int i = 0; i < a.Length; i++) {
                     sum += a[i] * b[i];
+                }
+                return sum;
+            }
+
+            private static qdouble SquareNorm(qdouble[] column) {
+                qdouble sum = qdouble.Zero;
+                foreach (qdouble value in column) {
+                    sum += qdouble.Square(value);
                 }
                 return sum;
             }

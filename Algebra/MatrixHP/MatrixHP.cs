@@ -215,7 +215,7 @@ namespace Algebra {
 
                 for (int i = 0; i < Rows; i++) {
                     for (int j = 0; j < Columns; j++) {
-                        sum_sq += e[i, j] * e[i, j];
+                        sum_sq += qdouble.Square(e[i, j]);
                     }
                 }
 
@@ -225,23 +225,20 @@ namespace Algebra {
 
         /// <summary>The sum of the elements.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        public qdouble Sum {
-            get {
-                qdouble sum = 0d;
-
-                for (int i = 0; i < Rows; i++) {
-                    for (int j = 0; j < Columns; j++) {
-                        sum += e[i, j];
-                    }
-                }
-
-                return sum;
-            }
-        }
+        public qdouble Sum => EnumerateElements().Sum();
 
         /// <summary>The arithmetic mean of the elements.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-        public qdouble Mean => Sum / checked(Rows * Columns);
+        public qdouble Mean => EnumerateElements().Average();
+
+        private IEnumerable<qdouble> EnumerateElements() {
+            int rows = Rows, columns = Columns;
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < columns; j++) {
+                    yield return e[i, j];
+                }
+            }
+        }
 
         /// <summary>The largest base-two exponent among finite elements.</summary>
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
